@@ -31,7 +31,11 @@ from typing import List, Optional, Dict, Set, Tuple
 from abc import ABC, abstractmethod
 import random
 from concurrent.futures import ProcessPoolExecutor
-from tqdm import tqdm
+try:
+    from tqdm import tqdm
+except ImportError:
+    def tqdm(iterable, *args, **kwargs):
+        return iterable
 from collections import defaultdict
 
 from .problem import ConstrainedGraphColoringProblem
