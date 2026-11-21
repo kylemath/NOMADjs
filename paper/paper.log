@@ -1,16 +1,15 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.22)  27 SEP 2026 21:43
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.22)  21 NOV 2026 13:31
 entering extended mode
  restricted \write18 enabled.
- file:line:error style messages enabled.
  %&-line parsing enabled.
-**/Users/fulkanjou/GraphColouring/paper/paper.tex
-(/Users/fulkanjou/GraphColouring/paper/paper.tex
+**paper.tex
+(./paper.tex
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
 (/usr/local/texlive/2026/texmf-dist/tex/latex/base/article.cls
 Document Class: article 2025/01/22 v1.4n Standard LaTeX document class
-(/usr/local/texlive/2026/texmf-dist/tex/latex/base/size12.clo
-File: size12.clo 2025/01/22 v1.4n Standard LaTeX file (size option)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/base/size11.clo
+File: size11.clo 2025/01/22 v1.4n Standard LaTeX file (size option)
 )
 \c@part=\count275
 \c@section=\count276
@@ -23,25 +22,33 @@ File: size12.clo 2025/01/22 v1.4n Standard LaTeX file (size option)
 \abovecaptionskip=\skip49
 \belowcaptionskip=\skip50
 \bibindent=\dimen148
-) (/usr/local/texlive/2026/texmf-dist/tex/latex/base/inputenc.sty
+)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/base/inputenc.sty
 Package: inputenc 2024/02/08 v1.3d Input encoding file
 \inpenc@prehook=\toks17
 \inpenc@posthook=\toks18
-) (/usr/local/texlive/2026/texmf-dist/tex/latex/amsmath/amsmath.sty
+)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/base/fontenc.sty
+Package: fontenc 2025/07/18 v2.1d Standard LaTeX package
+)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/amsmath/amsmath.sty
 Package: amsmath 2025/07/09 v2.17z AMS math features
 \@mathmargin=\skip51
 
 For additional information on amsmath, use the `?' option.
 (/usr/local/texlive/2026/texmf-dist/tex/latex/amsmath/amstext.sty
 Package: amstext 2024/11/17 v2.01 AMS text
- (/usr/local/texlive/2026/texmf-dist/tex/latex/amsmath/amsgen.sty
+
+(/usr/local/texlive/2026/texmf-dist/tex/latex/amsmath/amsgen.sty
 File: amsgen.sty 1999/11/30 v2.0 generic functions
 \@emptytoks=\toks19
 \ex@=\dimen149
-)) (/usr/local/texlive/2026/texmf-dist/tex/latex/amsmath/amsbsy.sty
+))
+(/usr/local/texlive/2026/texmf-dist/tex/latex/amsmath/amsbsy.sty
 Package: amsbsy 1999/11/29 v1.2d Bold Symbols
 \pmbraise@=\dimen150
-) (/usr/local/texlive/2026/texmf-dist/tex/latex/amsmath/amsopn.sty
+)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/amsmath/amsopn.sty
 Package: amsopn 2022/04/08 v2.04 operator names
 )
 \inf@bad=\count283
@@ -91,16 +98,19 @@ LaTeX Info: Redefining \Relbar on input line 970.
 \mathdisplay@stack=\toks23
 LaTeX Info: Redefining \[ on input line 2950.
 LaTeX Info: Redefining \] on input line 2951.
-) (/usr/local/texlive/2026/texmf-dist/tex/latex/amsfonts/amssymb.sty
+)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/amsfonts/amssymb.sty
 Package: amssymb 2013/01/14 v3.01 AMS font symbols
- (/usr/local/texlive/2026/texmf-dist/tex/latex/amsfonts/amsfonts.sty
+
+(/usr/local/texlive/2026/texmf-dist/tex/latex/amsfonts/amsfonts.sty
 Package: amsfonts 2013/01/14 v3.01 Basic AMSFonts support
 \symAMSa=\mathgroup4
 \symAMSb=\mathgroup5
 LaTeX Font Info:    Redeclaring math symbol \hbar on input line 98.
 LaTeX Font Info:    Overwriting math alphabet `\mathfrak' in version `bold'
 (Font)                  U/euf/m/n --> U/euf/b/n on input line 106.
-)) (/usr/local/texlive/2026/texmf-dist/tex/latex/amscls/amsthm.sty
+))
+(/usr/local/texlive/2026/texmf-dist/tex/latex/amscls/amsthm.sty
 Package: amsthm 2020/05/29 v2.20.6
 \thm@style=\toks24
 \thm@bodyfont=\toks25
@@ -111,41 +121,53 @@ Package: amsthm 2020/05/29 v2.20.6
 \thm@postskip=\skip55
 \thm@headsep=\skip56
 \dth@everypar=\toks29
-) (/usr/local/texlive/2026/texmf-dist/tex/latex/graphics/graphicx.sty
+)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/graphics/graphicx.sty
 Package: graphicx 2024/12/31 v1.2e Enhanced LaTeX Graphics (DPC,SPQR)
- (/usr/local/texlive/2026/texmf-dist/tex/latex/graphics/keyval.sty
+
+(/usr/local/texlive/2026/texmf-dist/tex/latex/graphics/keyval.sty
 Package: keyval 2022/05/29 v1.15 key=value parser (DPC)
 \KV@toks@=\toks30
-) (/usr/local/texlive/2026/texmf-dist/tex/latex/graphics/graphics.sty
+)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/graphics/graphics.sty
 Package: graphics 2024/08/06 v1.4g Standard LaTeX Graphics (DPC,SPQR)
- (/usr/local/texlive/2026/texmf-dist/tex/latex/graphics/trig.sty
+
+(/usr/local/texlive/2026/texmf-dist/tex/latex/graphics/trig.sty
 Package: trig 2023/12/02 v1.11 sin cos tan (DPC)
-) (/usr/local/texlive/2026/texmf-dist/tex/latex/graphics-cfg/graphics.cfg
+)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/graphics-cfg/graphics.cfg
 File: graphics.cfg 2016/06/04 v1.11 sample graphics configuration
 )
 Package graphics Info: Driver file: pdftex.def on input line 106.
- (/usr/local/texlive/2026/texmf-dist/tex/latex/graphics-def/pdftex.def
+
+(/usr/local/texlive/2026/texmf-dist/tex/latex/graphics-def/pdftex.def
 File: pdftex.def 2025/09/29 v1.2d Graphics/color driver for pdftex
 ))
 \Gin@req@height=\dimen158
 \Gin@req@width=\dimen159
-) (/usr/local/texlive/2026/texmf-dist/tex/latex/algorithms/algorithm.sty
-Package: algorithm 2009/08/24 v0.1 Document Style `algorithm' - floating environment
- (/usr/local/texlive/2026/texmf-dist/tex/latex/float/float.sty
+)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/algorithms/algorithm.sty
+Package: algorithm 2009/08/24 v0.1 Document Style `algorithm' - floating enviro
+nment
+
+(/usr/local/texlive/2026/texmf-dist/tex/latex/float/float.sty
 Package: float 2001/11/08 v1.3d Float enhancements (AL)
 \c@float@type=\count295
 \float@exts=\toks31
 \float@box=\box55
 \@float@everytoks=\toks32
 \@floatcapt=\box56
-) (/usr/local/texlive/2026/texmf-dist/tex/latex/base/ifthen.sty
+)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/base/ifthen.sty
 Package: ifthen 2024/03/16 v1.1e Standard LaTeX ifthen package (DPC)
 )
 \@float@every@algorithm=\toks33
 \c@algorithm=\count296
-) (/usr/local/texlive/2026/texmf-dist/tex/latex/algorithmicx/algpseudocode.sty
+)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/algorithmicx/algpseudocode.sty
 Package: algpseudocode 
- (/usr/local/texlive/2026/texmf-dist/tex/latex/algorithmicx/algorithmicx.sty
+
+(/usr/local/texlive/2026/texmf-dist/tex/latex/algorithmicx/algorithmicx.sty
 Package: algorithmicx 2005/04/27 v1.2 Algorithmicx
 
 Document Style algorithmicx 1.2 - a greatly improved `algorithmic' style
@@ -163,54 +185,73 @@ Document Style algorithmicx 1.2 - a greatly improved `algorithmic' style
 Document Style - pseudocode environments for use with the `algorithmicx' style
 ) (/usr/local/texlive/2026/texmf-dist/tex/latex/hyperref/hyperref.sty
 Package: hyperref 2026-01-29 v7.01p Hypertext links for LaTeX
- (/usr/local/texlive/2026/texmf-dist/tex/generic/iftex/iftex.sty
+
+(/usr/local/texlive/2026/texmf-dist/tex/generic/iftex/iftex.sty
 Package: iftex 2024/12/12 v1.0g TeX engine tests
-) (/usr/local/texlive/2026/texmf-dist/tex/latex/kvsetkeys/kvsetkeys.sty
+)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/kvsetkeys/kvsetkeys.sty
 Package: kvsetkeys 2022-10-05 v1.19 Key value parser (HO)
-) (/usr/local/texlive/2026/texmf-dist/tex/generic/kvdefinekeys/kvdefinekeys.sty
+)
+(/usr/local/texlive/2026/texmf-dist/tex/generic/kvdefinekeys/kvdefinekeys.sty
 Package: kvdefinekeys 2019-12-19 v1.6 Define keys (HO)
-) (/usr/local/texlive/2026/texmf-dist/tex/generic/pdfescape/pdfescape.sty
+)
+(/usr/local/texlive/2026/texmf-dist/tex/generic/pdfescape/pdfescape.sty
 Package: pdfescape 2019/12/09 v1.15 Implements pdfTeX's escape features (HO)
- (/usr/local/texlive/2026/texmf-dist/tex/generic/ltxcmds/ltxcmds.sty
+
+(/usr/local/texlive/2026/texmf-dist/tex/generic/ltxcmds/ltxcmds.sty
 Package: ltxcmds 2023-12-04 v1.26 LaTeX kernel commands for general use (HO)
-) (/usr/local/texlive/2026/texmf-dist/tex/generic/pdftexcmds/pdftexcmds.sty
-Package: pdftexcmds 2020-06-27 v0.33 Utility functions of pdfTeX for LuaTeX (HO)
- (/usr/local/texlive/2026/texmf-dist/tex/generic/infwarerr/infwarerr.sty
+)
+(/usr/local/texlive/2026/texmf-dist/tex/generic/pdftexcmds/pdftexcmds.sty
+Package: pdftexcmds 2020-06-27 v0.33 Utility functions of pdfTeX for LuaTeX (HO
+)
+
+(/usr/local/texlive/2026/texmf-dist/tex/generic/infwarerr/infwarerr.sty
 Package: infwarerr 2019/12/03 v1.5 Providing info/warning/error messages (HO)
 )
 Package pdftexcmds Info: \pdf@primitive is available.
 Package pdftexcmds Info: \pdf@ifprimitive is available.
 Package pdftexcmds Info: \pdfdraftmode found.
-)) (/usr/local/texlive/2026/texmf-dist/tex/latex/hycolor/hycolor.sty
+))
+(/usr/local/texlive/2026/texmf-dist/tex/latex/hycolor/hycolor.sty
 Package: hycolor 2020-01-27 v1.10 Color options for hyperref/bookmark (HO)
-) (/usr/local/texlive/2026/texmf-dist/tex/latex/hyperref/nameref.sty
+)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/hyperref/nameref.sty
 Package: nameref 2026-01-29 v2.58 Cross-referencing by name of section
- (/usr/local/texlive/2026/texmf-dist/tex/latex/refcount/refcount.sty
+
+(/usr/local/texlive/2026/texmf-dist/tex/latex/refcount/refcount.sty
 Package: refcount 2019/12/15 v3.6 Data extraction from label references (HO)
-) (/usr/local/texlive/2026/texmf-dist/tex/generic/gettitlestring/gettitlestring.sty
+)
+(/usr/local/texlive/2026/texmf-dist/tex/generic/gettitlestring/gettitlestring.s
+ty
 Package: gettitlestring 2019/12/15 v1.6 Cleanup title references (HO)
  (/usr/local/texlive/2026/texmf-dist/tex/latex/kvoptions/kvoptions.sty
 Package: kvoptions 2022-06-15 v3.15 Key value format for package options (HO)
 ))
 \c@section@level=\count304
-) (/usr/local/texlive/2026/texmf-dist/tex/latex/etoolbox/etoolbox.sty
+)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/etoolbox/etoolbox.sty
 Package: etoolbox 2025/10/02 v2.5m e-TeX tools for LaTeX (JAW)
 \etb@tempcnta=\count305
-) (/usr/local/texlive/2026/texmf-dist/tex/generic/stringenc/stringenc.sty
-Package: stringenc 2019/11/29 v1.12 Convert strings between diff. encodings (HO)
+)
+(/usr/local/texlive/2026/texmf-dist/tex/generic/stringenc/stringenc.sty
+Package: stringenc 2019/11/29 v1.12 Convert strings between diff. encodings (HO
+)
 )
 \@linkdim=\dimen160
 \Hy@linkcounter=\count306
 \Hy@pagecounter=\count307
- (/usr/local/texlive/2026/texmf-dist/tex/latex/hyperref/pd1enc.def
+
+(/usr/local/texlive/2026/texmf-dist/tex/latex/hyperref/pd1enc.def
 File: pd1enc.def 2026-01-29 v7.01p Hyperref: PDFDocEncoding definition (HO)
 Now handling font encoding PD1 ...
 ... no UTF-8 mapping file for font encoding PD1
-) (/usr/local/texlive/2026/texmf-dist/tex/generic/intcalc/intcalc.sty
+)
+(/usr/local/texlive/2026/texmf-dist/tex/generic/intcalc/intcalc.sty
 Package: intcalc 2019/12/15 v1.3 Expandable calculations with integers (HO)
 )
 \Hy@SavedSpaceFactor=\count308
- (/usr/local/texlive/2026/texmf-dist/tex/latex/hyperref/puenc.def
+
+(/usr/local/texlive/2026/texmf-dist/tex/latex/hyperref/puenc.def
 File: puenc.def 2026-01-29 v7.01p Hyperref: PDF Unicode definition (HO)
 Now handling font encoding PU ...
 ... no UTF-8 mapping file for font encoding PU
@@ -223,16 +264,20 @@ Package hyperref Info: Backreferencing OFF on input line 4221.
 Package hyperref Info: Implicit mode ON; LaTeX internals redefined.
 Package hyperref Info: Bookmarks ON on input line 4468.
 \c@Hy@tempcnt=\count309
- (/usr/local/texlive/2026/texmf-dist/tex/latex/url/url.sty
+
+(/usr/local/texlive/2026/texmf-dist/tex/latex/url/url.sty
 \Urlmuskip=\muskip18
 Package: url 2013/09/16  ver 3.4  Verb mode for urls, etc.
 )
 LaTeX Info: Redefining \url on input line 4807.
 \XeTeXLinkMargin=\dimen161
- (/usr/local/texlive/2026/texmf-dist/tex/generic/bitset/bitset.sty
+
+(/usr/local/texlive/2026/texmf-dist/tex/generic/bitset/bitset.sty
 Package: bitset 2019/12/09 v1.3 Handle bit-vector datatype (HO)
- (/usr/local/texlive/2026/texmf-dist/tex/generic/bigintcalc/bigintcalc.sty
-Package: bigintcalc 2019/12/15 v1.5 Expandable calculations on big integers (HO)
+
+(/usr/local/texlive/2026/texmf-dist/tex/generic/bigintcalc/bigintcalc.sty
+Package: bigintcalc 2019/12/15 v1.5 Expandable calculations on big integers (HO
+)
 ))
 \Fld@menulength=\count310
 \Field@Width=\dimen162
@@ -249,25 +294,31 @@ Package hyperref Info: PDF/A mode OFF on input line 6114.
 \c@Hfootnote=\count313
 )
 Package hyperref Info: Driver (autodetected): hpdftex.
- (/usr/local/texlive/2026/texmf-dist/tex/latex/hyperref/hpdftex.def
+
+(/usr/local/texlive/2026/texmf-dist/tex/latex/hyperref/hpdftex.def
 File: hpdftex.def 2026-01-29 v7.01p Hyperref driver for pdfTeX
 \Fld@listcount=\count314
 \c@bookmark@seq@number=\count315
- (/usr/local/texlive/2026/texmf-dist/tex/latex/rerunfilecheck/rerunfilecheck.sty
+
+(/usr/local/texlive/2026/texmf-dist/tex/latex/rerunfilecheck/rerunfilecheck.sty
 Package: rerunfilecheck 2025-06-21 v1.11 Rerun checks for auxiliary files (HO)
- (/usr/local/texlive/2026/texmf-dist/tex/generic/uniquecounter/uniquecounter.sty
+
+(/usr/local/texlive/2026/texmf-dist/tex/generic/uniquecounter/uniquecounter.sty
 Package: uniquecounter 2019/12/15 v1.4 Provide unlimited unique counter (HO)
 )
-Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 284.
+Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 2
+84.
 )
 \Hy@SectionHShift=\skip60
 ) (/usr/local/texlive/2026/texmf-dist/tex/latex/cite/cite.sty
 LaTeX Info: Redefining \cite on input line 302.
 LaTeX Info: Redefining \nocite on input line 332.
 Package: cite 2015/02/27  v 5.5
-) (/usr/local/texlive/2026/texmf-dist/tex/latex/geometry/geometry.sty
+)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/geometry/geometry.sty
 Package: geometry 2026/03/07 v6.0 Page Geometry
- (/usr/local/texlive/2026/texmf-dist/tex/generic/iftex/ifvtex.sty
+
+(/usr/local/texlive/2026/texmf-dist/tex/generic/iftex/ifvtex.sty
 Package: ifvtex 2019/10/25 v1.7 ifvtex legacy package. Use iftex instead.
 )
 \Gm@cnth=\count316
@@ -282,7 +333,8 @@ Package: ifvtex 2019/10/25 v1.7 ifvtex legacy package. Use iftex instead.
 \Gm@layouthoffset=\dimen170
 \Gm@layoutvoffset=\dimen171
 \Gm@dimlist=\toks34
-) (/usr/local/texlive/2026/texmf-dist/tex/latex/booktabs/booktabs.sty
+)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/booktabs/booktabs.sty
 Package: booktabs 2020/01/12 v1.61803398 Publication quality tables
 \heavyrulewidth=\dimen172
 \lightrulewidth=\dimen173
@@ -301,11 +353,14 @@ Package: booktabs 2020/01/12 v1.61803398 Publication quality tables
 \@thisruleclass=\count321
 \@lastruleclass=\count322
 \@thisrulewidth=\dimen184
-) (/usr/local/texlive/2026/texmf-dist/tex/latex/caption/subcaption.sty
+)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/caption/subcaption.sty
 Package: subcaption 2023/07/28 v1.6b Sub-captions (AR)
- (/usr/local/texlive/2026/texmf-dist/tex/latex/caption/caption.sty
+
+(/usr/local/texlive/2026/texmf-dist/tex/latex/caption/caption.sty
 Package: caption 2023/08/05 v3.6o Customizing captions (AR)
- (/usr/local/texlive/2026/texmf-dist/tex/latex/caption/caption3.sty
+
+(/usr/local/texlive/2026/texmf-dist/tex/latex/caption/caption3.sty
 Package: caption3 2023/07/31 v2.4d caption3 kernel (AR)
 \caption@tempdima=\dimen185
 \captionmargin=\dimen186
@@ -329,51 +384,59 @@ Package caption Info: New subtype `subtable' on input line 238.
 )
 \c@theorem=\count327
 \c@definition=\count328
-\c@example=\count329
- (/usr/local/texlive/2026/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
+
+(./tables/stats_macros.tex)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
 File: l3backend-pdftex.def 2025-10-09 L3 backend support: PDF output (pdfTeX)
-\l__color_backend_stack_int=\count330
-) (./paper.aux)
+\l__color_backend_stack_int=\count329
+)
+(./paper.aux)
 \openout1 = `paper.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 40.
-LaTeX Font Info:    ... okay on input line 40.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 40.
-LaTeX Font Info:    ... okay on input line 40.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 40.
-LaTeX Font Info:    ... okay on input line 40.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 40.
-LaTeX Font Info:    ... okay on input line 40.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 40.
-LaTeX Font Info:    ... okay on input line 40.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 40.
-LaTeX Font Info:    ... okay on input line 40.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 40.
-LaTeX Font Info:    ... okay on input line 40.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 40.
-LaTeX Font Info:    ... okay on input line 40.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 40.
-LaTeX Font Info:    ... okay on input line 40.
- (/usr/local/texlive/2026/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 36.
+LaTeX Font Info:    ... okay on input line 36.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 36.
+LaTeX Font Info:    ... okay on input line 36.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 36.
+LaTeX Font Info:    ... okay on input line 36.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 36.
+LaTeX Font Info:    ... okay on input line 36.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 36.
+LaTeX Font Info:    ... okay on input line 36.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 36.
+LaTeX Font Info:    ... okay on input line 36.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 36.
+LaTeX Font Info:    ... okay on input line 36.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 36.
+LaTeX Font Info:    ... okay on input line 36.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 36.
+LaTeX Font Info:    ... okay on input line 36.
+
+(/usr/local/texlive/2026/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
-\scratchcounter=\count331
+\scratchcounter=\count330
 \scratchdimen=\dimen193
 \scratchbox=\box57
-\nofMPsegments=\count332
-\nofMParguments=\count333
+\nofMPsegments=\count331
+\nofMParguments=\count332
 \everyMPshowfont=\toks35
-\MPscratchCnt=\count334
+\MPscratchCnt=\count333
 \MPscratchDim=\dimen194
-\MPnumerator=\count335
-\makeMPintoPDFobject=\count336
+\MPnumerator=\count334
+\makeMPintoPDFobject=\count335
 \everyMPtoPDFconversion=\toks36
 ) (/usr/local/texlive/2026/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty
 Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
-Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 485.
- (/usr/local/texlive/2026/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg
-File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Live
+Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
+85.
+
+(/usr/local/texlive/2026/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg
+File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Liv
+e
 ))
-Package hyperref Info: Link coloring OFF on input line 40.
+Package hyperref Info: Link coloring OFF on input line 36.
+
+(./paper.out) (./paper.out)
 \@outlinefile=\write3
 \openout3 = `paper.out'.
 
@@ -386,23 +449,23 @@ Package hyperref Info: Link coloring OFF on input line 40.
 * layout: <same size as paper>
 * layoutoffset:(h,v)=(0.0pt,0.0pt)
 * modes: 
-* h-part:(L,W,R)=(72.26999pt, 452.9679pt, 72.26999pt)
-* v-part:(T,H,B)=(72.26999pt, 700.50687pt, 72.26999pt)
+* h-part:(L,W,R)=(66.48827pt, 464.53134pt, 66.48827pt)
+* v-part:(T,H,B)=(66.48827pt, 712.07031pt, 66.48827pt)
 * \paperwidth=597.50787pt
 * \paperheight=845.04684pt
-* \textwidth=452.9679pt
-* \textheight=700.50687pt
-* \oddsidemargin=0.0pt
-* \evensidemargin=0.0pt
-* \topmargin=-37.0pt
+* \textwidth=464.53134pt
+* \textheight=712.07031pt
+* \oddsidemargin=-5.78172pt
+* \evensidemargin=-5.78172pt
+* \topmargin=-42.78172pt
 * \headheight=12.0pt
 * \headsep=25.0pt
-* \topskip=12.0pt
+* \topskip=11.0pt
 * \footskip=30.0pt
-* \marginparwidth=35.0pt
+* \marginparwidth=50.0pt
 * \marginparsep=10.0pt
 * \columnsep=10.0pt
-* \skip\footins=10.8pt plus 4.0pt minus 2.0pt
+* \skip\footins=10.0pt plus 4.0pt minus 2.0pt
 * \hoffset=0.0pt
 * \voffset=0.0pt
 * \mag=1000
@@ -414,164 +477,268 @@ Package hyperref Info: Link coloring OFF on input line 40.
 
 Package caption Info: Begin \AtBeginDocument code.
 Package caption Info: End \AtBeginDocument code.
-LaTeX Font Info:    Trying to load font information for U+msa on input line 43.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 39.
+
 (/usr/local/texlive/2026/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 43.
- (/usr/local/texlive/2026/texmf-dist/tex/latex/amsfonts/umsb.fd
+LaTeX Font Info:    Trying to load font information for U+msb on input line 39.
+
+
+(/usr/local/texlive/2026/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
+Overfull \hbox (1.29562pt too wide) in paragraph at lines 44--45
+[]\T1/cmr/bx/n/10.95 Keywords: \T1/cmr/m/n/10.95 func-tional near-infrared spec
+-troscopy, dif-fuse op-ti-cal to-mog-ra-phy, op-ti-cal crosstalk,
+ []
 
-LaTeX Warning: Citation `scholkmann2014review' on page 1 undefined on input line 52.
+
+LaTeX Warning: Citation `markow2025uhd' on page 1 undefined on input line 49.
 
 
-LaTeX Warning: Citation `boas2014twenty' on page 1 undefined on input line 52.
+LaTeX Warning: Citation `carnevali2026caregiver' on page 1 undefined on input l
+ine 49.
 
 
-LaTeX Warning: Citation `ferrari2012brief' on page 1 undefined on input line 52.
+LaTeX Warning: Citation `benerradi2025fiveyears' on page 1 undefined on input l
+ine 49.
+
+
+LaTeX Warning: Citation `yucel2021best' on page 1 undefined on input line 49.
 
 [1
 
-{/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map}]
+{/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{/usr/loc
+al/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-t1.enc}]
 
-LaTeX Warning: Citation `eggebrecht2014mapping' on page 2 undefined on input line 74.
-
-
-LaTeX Warning: Citation `fishell2019mapping' on page 2 undefined on input line 74.
-
-
-LaTeX Warning: Reference `sec:problem' on page 2 undefined on input line 81.
+LaTeX Warning: Citation `possomurillo2026fnirs' on page 2 undefined on input li
+ne 51.
 
 
-LaTeX Warning: Reference `sec:complexity' on page 2 undefined on input line 83.
+LaTeX Warning: Citation `li2026geonirs' on page 2 undefined on input line 51.
 
 
-LaTeX Warning: Reference `sec:algorithms' on page 2 undefined on input line 85.
+LaTeX Warning: Citation `morais2018fold' on page 2 undefined on input line 51.
 
 
-LaTeX Warning: Reference `sec:experiments' on page 2 undefined on input line 87.
+Overfull \hbox (72.59471pt too wide) in paragraph at lines 62--63
+\T1/cmr/m/n/10.95 P_POD, and OPT3D) and gen-er-ated machine-readable Boxy graph
+ def-i-ni-tion files (\T1/cmtt/m/n/10.95 GDFTextFileGenerator_KM.m\T1/cmr/m/n/1
+0.95 )
+ []
 
 [2]
+Overfull \hbox (55.11064pt too wide) in paragraph at lines 74--75
+[]\T1/cmr/m/n/10.95 Third, and most con-se-quen-tially, the Monte Carlo heuris-
+tic con-sis-tently solved \T1/cmtt/m/n/10.95 working_test_montage.mat
+ []
 
-LaTeX Warning: Citation `scholkmann2014review' on page 3 undefined on input line 94.
+[3]
 
-
-LaTeX Warning: Citation `ferrari2012brief' on page 3 undefined on input line 94.
-
-
-LaTeX Warning: Citation `boas2014twenty' on page 3 undefined on input line 94.
-
-
-LaTeX Warning: Citation `eggebrecht2014mapping' on page 3 undefined on input line 96.
+LaTeX Warning: Reference `tab:lean_bridge' on page 4 undefined on input line 10
+2.
 
 
-LaTeX Warning: Citation `fishell2019mapping' on page 3 undefined on input line 96.
+Overfull \hbox (133.58144pt too wide) in paragraph at lines 109--123
+ [][] 
+ []
+
+[4]
+LaTeX Font Info:    Font shape `T1/cmtt/bx/n' in size <10.95> not available
+(Font)              Font shape `T1/cmtt/m/n' tried instead on input line 129.
+ [5]
+
+LaTeX Warning: Citation `markow2025uhd' on page 6 undefined on input line 139.
 
 
-LaTeX Warning: Citation `brigadoi2018optodes' on page 3 undefined on input line 98.
+LaTeX Warning: Citation `jedidi2010crosstalk' on page 6 undefined on input line
+ 139.
 
 
-LaTeX Warning: Citation `fu2015design' on page 3 undefined on input line 98.
+LaTeX Warning: Citation `kovalenko2021freq' on page 6 undefined on input line 1
+39.
 
 
-LaTeX Warning: Citation `jensen2011graph' on page 3 undefined on input line 100.
+Overfull \hbox (56.6477pt too wide) in paragraph at lines 139--140
+\T1/cmr/m/n/10.95 hard-ware (four FDM banks $\OML/cmm/m/it/10.95 f \OMS/cmsy/m/
+n/10.95 2 [] \OT1/cmr/m/n/10.95 = \OMS/cmsy/m/n/10.95 f\OT1/cmr/m/n/10.95 0\OML
+/cmm/m/it/10.95 ; \OT1/cmr/m/n/10.95 1\OML/cmm/m/it/10.95 ; \OT1/cmr/m/n/10.95 
+2\OML/cmm/m/it/10.95 ; \OT1/cmr/m/n/10.95 3\OMS/cmsy/m/n/10.95 g$ \T1/cmr/m/n/1
+0.95 across eight TDM Switch-8 steps), \T1/cmtt/m/n/10.95 solve_tdm_fdm_klein4
+ []
 
 
-LaTeX Warning: Citation `meyer1973equitable' on page 3 undefined on input line 100.
+LaTeX Warning: Citation `markow2025uhd' on page 6 undefined on input line 141.
 
 
-LaTeX Warning: Citation `tuza1997graph' on page 3 undefined on input line 100.
-
-[3{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc}]
-
-LaTeX Warning: Reference `fig:conflict_graph' on page 4 undefined on input line 169.
-
-
-LaTeX Warning: File `conflict_graph.pdf' not found on input line 173.
+Overfull \hbox (1.72563pt too wide) in paragraph at lines 141--142
+\T1/cmtt/m/n/10.95 allocate_live_roi_oversampling_slots \T1/cmr/m/n/10.95 in-je
+ct emer-gency con-flict edges (e.g., hair-coupled probe
+ []
 
 
-/Users/fulkanjou/GraphColouring/paper/paper.tex:173: Package pdftex.def Error: File `conflict_graph.pdf' not found: using draft setting.
-
-See the pdftex.def package documentation for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.173 ...width=0.65\textwidth]{conflict_graph.pdf}
-                                                  
-Try typing  <return>  to proceed.
-If that doesn't work, type  X <return>  to quit.
+LaTeX Warning: Citation `zhang2024rytov' on page 6 undefined on input line 145.
 
 
-LaTeX Warning: `h' float specifier changed to `ht'.
 
-[4] [5]
-Package hyperref Info: bookmark level for unknown algorithm defaults to 0 on input line 210.
+LaTeX Warning: Citation `machida2022rytov' on page 6 undefined on input line 14
+5.
 
 
-LaTeX Warning: Citation `brelaz1979new' on page 6 undefined on input line 253.
+LaTeX Warning: Citation `lin2024nonlocal' on page 6 undefined on input line 145
+.
+
+
+Overfull \hbox (56.42226pt too wide) in paragraph at lines 145--146
+\T1/cmr/m/n/10.95 The fi-nal pil-lar ac-cel-er-ates sen-si-tiv-ity mod-el-ing a
+nd in-verse im-age re-con-struc-tion in \T1/cmtt/m/n/10.95 reconstruction_accel
+.py\T1/cmr/m/n/10.95 .
+ []
+
+
+Overfull \hbox (64.35156pt too wide) in paragraph at lines 145--146
+\T1/cmr/m/n/10.95 First, \T1/cmtt/m/n/10.95 build_color_partitioned_jacobian \T
+1/cmr/m/n/10.95 pairs NO-MAD's conflict-free slot par-ti-tion with \T1/cmtt/m/n
+/10.95 WildcardPSFCache\T1/cmr/m/n/10.95 ,
+ []
 
 [6]
+LaTeX Font Info:    Font shape `T1/cmtt/bx/n' in size <12> not available
+(Font)              Font shape `T1/cmtt/m/n' tried instead on input line 152.
 
-LaTeX Warning: Reference `alg:greedy' on page 7 undefined on input line 262.
+
+LaTeX Warning: Reference `tab:archival_fnirs' on page 7 undefined on input line
+ 154.
 
 
-LaTeX Warning: Citation `mathewson2013nomad' on page 7 undefined on input line 293.
+LaTeX Warning: Reference `fig:archival_helly' on page 7 undefined on input line
+ 154.
 
-[7] (./tables/benchmark_results.tex)
-Overfull \hbox (2.31145pt too wide) in paragraph at lines 320--321
-\OT1/cmr/bx/n/12 suc-cess rate\OT1/cmr/m/n/12 ---every in-de-pen-dent run finds a com-plete so-lu-tion as-sign-ing all sources.
+
+LaTeX Warning: Reference `fig:archival_helly' on page 7 undefined on input line
+ 154.
+
+(./tables/table_archival_fnirs.tex
+Overfull \hbox (38.11359pt too wide) in paragraph at lines 6--26
+ [][] 
+ []
+
+)
+<figures/fig1_archival_nomad_and_helly.pdf, id=178, 687.30476pt x 341.65533pt>
+File: figures/fig1_archival_nomad_and_helly.pdf Graphic file (type pdf)
+<use figures/fig1_archival_nomad_and_helly.pdf>
+Package pdftex.def Info: figures/fig1_archival_nomad_and_helly.pdf  used on inp
+ut line 160.
+(pdftex.def)             Requested size: 464.53134pt x 230.92018pt.
+
+Underfull \hbox (badness 7379) in paragraph at lines 161--161
+[]\T1/cmr/m/n/10.95 Figure 1: |\T1/cmr/bx/n/10.95 Archival Beck-man In-sti-tute
+ mon-tage val-i-da-tion and res-o-lu-tion
  []
 
 
-Overfull \hbox (1.52805pt too wide) in paragraph at lines 322--323
-[]\OT1/cmr/bx/n/12 DSATUR is sur-pris-ingly ef-fec-tive\OT1/cmr/m/n/12 : With suf-fi-cient tri-als, DSATUR also achieves
+Underfull \hbox (badness 7851) in paragraph at lines 161--161
+\T1/cmr/bx/n/10.95 of the \T1/cmtt/m/n/10.95 LrgBlkBoth.mat \T1/cmr/bx/n/10.95 
+ob-struc-tion. \T1/cmr/m/n/10.95 (A) Com-plete 16-slot as-sign-ment solv-ing
  []
 
 
-LaTeX Warning: Reference `fig:color_dist' on page 8 undefined on input line 331.
+LaTeX Warning: Reference `tab:ablation' on page 7 undefined on input line 167.
 
 
-LaTeX Warning: File `color_distribution.pdf' not found on input line 335.
+LaTeX Warning: Reference `fig:ablation' on page 7 undefined on input line 167.
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.167 ...and 10.30~ms, respectively (`50--90\times
+                                                  ` faster than Monte Carlo ...
+I've inserted a begin-math/end-math symbol since I think
+you left one out. Proceed, with fingers crossed.
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.168 
+      
+I've inserted a begin-math/end-math symbol since I think
+you left one out. Proceed, with fingers crossed.
+
+[7] (./tables/table_ablation.tex
+Overfull \hbox (19.89876pt too wide) in paragraph at lines 6--22
+ [][] 
+ []
+
+)
+<figures/fig2_feature1_speed_and_ablation.pdf, id=186, 821.87245pt x 327.8488pt
+>
+File: figures/fig2_feature1_speed_and_ablation.pdf Graphic file (type pdf)
+<use figures/fig2_feature1_speed_and_ablation.pdf>
+Package pdftex.def Info: figures/fig2_feature1_speed_and_ablation.pdf  used on 
+input line 173.
+(pdftex.def)             Requested size: 464.53134pt x 185.30495pt.
 
 
-/Users/fulkanjou/GraphColouring/paper/paper.tex:335: Package pdftex.def Error: File `color_distribution.pdf' not found: using draft setting.
-
-See the pdftex.def package documentation for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.335 ...th=0.9\textwidth]{color_distribution.pdf}
-                                                  
-Try typing  <return>  to proceed.
-If that doesn't work, type  X <return>  to quit.
+LaTeX Warning: Reference `tab:cross_domain' on page 8 undefined on input line 1
+80.
 
 
-LaTeX Warning: `h' float specifier changed to `ht'.
+LaTeX Warning: Reference `fig:cross_domain' on page 8 undefined on input line 1
+80.
 
-[8] [9]
-
-LaTeX Warning: Reference `fig:optical' on page 10 undefined on input line 373.
-
-
-LaTeX Warning: File `solution_example_3d.pdf' not found on input line 377.
-
-
-/Users/fulkanjou/GraphColouring/paper/paper.tex:377: Package pdftex.def Error: File `solution_example_3d.pdf' not found: using draft setting.
-
-See the pdftex.def package documentation for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.377 ...=0.75\textwidth]{solution_example_3d.pdf}
-                                                  
-Try typing  <return>  to proceed.
-If that doesn't work, type  X <return>  to quit.
+(./tables/table_cross_domain.tex)
+<figures/fig3_cross_domain_families.pdf, id=187, 881.36485pt x 335.15993pt>
+File: figures/fig3_cross_domain_families.pdf Graphic file (type pdf)
+<use figures/fig3_cross_domain_families.pdf>
+Package pdftex.def Info: figures/fig3_cross_domain_families.pdf  used on input 
+line 186.
+(pdftex.def)             Requested size: 464.53134pt x 176.652pt.
 
 
-LaTeX Warning: `h' float specifier changed to `ht'.
+LaTeX Warning: Reference `tab:systems_pillars' on page 8 undefined on input lin
+e 193.
 
-[10] [11] [12] [13] (./paper.aux)
+
+LaTeX Warning: Reference `fig:systems' on page 8 undefined on input line 193.
+
+[8 <./figures/fig1_archival_nomad_and_helly.pdf>]
+(./tables/table_systems_pillars.tex
+Overfull \hbox (140.76611pt too wide) in paragraph at lines 6--25
+ [][] 
+ []
+
+)
+<figures/fig4_montage_acquisition_recon.pdf, id=260, 820.36897pt x 588.44354pt>
+
+File: figures/fig4_montage_acquisition_recon.pdf Graphic file (type pdf)
+<use figures/fig4_montage_acquisition_recon.pdf>
+Package pdftex.def Info: figures/fig4_montage_acquisition_recon.pdf  used on in
+put line 203.
+(pdftex.def)             Requested size: 464.53134pt x 333.20749pt.
+
+
+LaTeX Warning: Citation `zhang2024rytov' on page 9 undefined on input line 211.
+
+
+
+LaTeX Warning: Citation `wang2026kempe' on page 9 undefined on input line 211.
+
+
+LaTeX Warning: Citation `hoang2026kempe' on page 9 undefined on input line 211.
+
+
+
+LaTeX Warning: Citation `jedidi2010crosstalk' on page 9 undefined on input line
+ 211.
+
+
+LaTeX Warning: Citation `kovalenko2021freq' on page 9 undefined on input line 2
+11.
+
+[9] [10 <./figures/fig2_feature1_speed_and_ablation.pdf>] [11 <./figures/fig3_c
+ross_domain_families.pdf>] [12 <./figures/fig4_montage_acquisition_recon.pdf>]
+[13] (./paper.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
@@ -589,22 +756,84 @@ Package rerunfilecheck Warning: File `paper.out' has changed.
 (rerunfilecheck)                or use package `bookmark'.
 
 Package rerunfilecheck Info: Checksums for `paper.out':
-(rerunfilecheck)             Before: <no file>
-(rerunfilecheck)             After:  F3B257A3FBE7D145FBBA2AEF82790663;3974.
+(rerunfilecheck)             Before: F3B257A3FBE7D145FBBA2AEF82790663;3974
+(rerunfilecheck)             After:  74E1B27C803A26087F361592C3C3742D;6211.
  ) 
 Here is how much of TeX's memory you used:
- 12795 strings out of 467525
- 201628 string characters out of 5418982
- 613620 words of memory out of 5000000
- 41458 multiletter control sequences out of 15000+600000
- 639475 words of font info for 84 fonts, out of 8000000 for 9000
+ 13016 strings out of 467525
+ 203687 string characters out of 5418982
+ 634739 words of memory out of 5000000
+ 41660 multiletter control sequences out of 15000+600000
+ 650008 words of font info for 93 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 75i,9n,79p,1532b,621s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbxti10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmcsc10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr17.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/cm-super/sfrm1200.pfb>
-Output written on paper.pdf (13 pages, 233200 bytes).
+ 75i,12n,79p,2330b,571s stack positions out of 10000i,1000n,20000p,200000b,200000s
+
+pdfTeX warning (dest): name{section.8} has been referenced but does not exist, 
+replaced by a fixed one
+
+
+pdfTeX warning (dest): name{subsection.7.3} has been referenced but does not ex
+ist, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{subsection.7.2} has been referenced but does not ex
+ist, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{subsection.7.1} has been referenced but does not ex
+ist, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{section.7} has been referenced but does not exist, 
+replaced by a fixed one
+
+
+pdfTeX warning (dest): name{subsection.2.4} has been referenced but does not ex
+ist, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{subsection.1.3} has been referenced but does not ex
+ist, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{subsection.1.2} has been referenced but does not ex
+ist, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{subsection.1.1} has been referenced but does not ex
+ist, replaced by a fixed one
+
+</usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb><
+/usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></
+usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></us
+r/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/
+local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/lo
+cal/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/local
+/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/local/te
+xlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/local/texli
+ve/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/local/texliv
+e/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/local/texlive/
+2026/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb></usr/local/texl
+ive/2026/texmf-dist/fonts/type1/public/cm-super/sfbi1095.pfb></usr/local/texliv
+e/2026/texmf-dist/fonts/type1/public/cm-super/sfbx1000.pfb></usr/local/texlive/
+2026/texmf-dist/fonts/type1/public/cm-super/sfbx1095.pfb></usr/local/texlive/20
+26/texmf-dist/fonts/type1/public/cm-super/sfbx1200.pfb></usr/local/texlive/2026
+/texmf-dist/fonts/type1/public/cm-super/sfbx1440.pfb></usr/local/texlive/2026/t
+exmf-dist/fonts/type1/public/cm-super/sfrm0800.pfb></usr/local/texlive/2026/tex
+mf-dist/fonts/type1/public/cm-super/sfrm1000.pfb></usr/local/texlive/2026/texmf
+-dist/fonts/type1/public/cm-super/sfrm1095.pfb></usr/local/texlive/2026/texmf-d
+ist/fonts/type1/public/cm-super/sfrm1200.pfb></usr/local/texlive/2026/texmf-dis
+t/fonts/type1/public/cm-super/sfrm1728.pfb></usr/local/texlive/2026/texmf-dist/
+fonts/type1/public/cm-super/sfti0800.pfb></usr/local/texlive/2026/texmf-dist/fo
+nts/type1/public/cm-super/sfti1000.pfb></usr/local/texlive/2026/texmf-dist/font
+s/type1/public/cm-super/sfti1095.pfb></usr/local/texlive/2026/texmf-dist/fonts/
+type1/public/cm-super/sftt1000.pfb></usr/local/texlive/2026/texmf-dist/fonts/ty
+pe1/public/cm-super/sftt1095.pfb></usr/local/texlive/2026/texmf-dist/fonts/type
+1/public/cm-super/sftt1200.pfb>
+Output written on paper.pdf (13 pages, 663970 bytes).
 PDF statistics:
- 248 PDF objects out of 1000 (max. 8388607)
- 199 compressed objects within 2 object streams
- 95 named destinations out of 1000 (max. 500000)
- 1 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 665 PDF objects out of 1000 (max. 8388607)
+ 341 compressed objects within 4 object streams
+ 83 named destinations out of 1000 (max. 500000)
+ 221 words of extra memory for PDF output out of 10000 (max. 10000000)
 

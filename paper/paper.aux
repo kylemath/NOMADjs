@@ -2,73 +2,90 @@
 \providecommand\hyper@newdestlabel[2]{}
 \providecommand\HyField@AuxAddToFields[1]{}
 \providecommand\HyField@AuxAddToCoFields[2]{}
-\citation{scholkmann2014review,boas2014twenty}
-\citation{ferrari2012brief}
+\citation{scholkmann2014review,boas2014twenty,ferrari2012brief}
+\citation{eggebrecht2014mapping,fishell2019mapping,markow2025uhd,carnevali2026caregiver,benerradi2025fiveyears}
+\citation{yucel2021best,scholkmann2014review}
 \@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
-\citation{eggebrecht2014mapping,fishell2019mapping}
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.1}The Multiplexing Problem}{2}{subsection.1.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.2}Contributions}{2}{subsection.1.2}\protected@file@percent }
-\citation{scholkmann2014review,ferrari2012brief,boas2014twenty}
-\citation{eggebrecht2014mapping,fishell2019mapping}
-\citation{brigadoi2018optodes,fu2015design}
-\citation{jensen2011graph}
-\citation{meyer1973equitable}
-\citation{tuza1997graph}
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.3}Related Work}{3}{subsection.1.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {2}Problem Formulation}{3}{section.2}\protected@file@percent }
-\newlabel{sec:problem}{{2}{3}{Problem Formulation}{section.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}fNIRS System Model}{3}{subsection.2.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Crosstalk Constraint}{3}{subsection.2.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Multiplexing Assignment Problem}{4}{subsection.2.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Conflict Graph Structure}{4}{subsection.2.4}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Conflict graph for a 32-source, 15-detector fNIRS configuration. Nodes represent sources, colored by their assigned time slot. Edges connect sources that cannot be in the same slot due to crosstalk at a shared detector.}}{5}{figure.caption.1}\protected@file@percent }
-\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
-\newlabel{fig:conflict_graph}{{1}{5}{Conflict graph for a 32-source, 15-detector fNIRS configuration. Nodes represent sources, colored by their assigned time slot. Edges connect sources that cannot be in the same slot due to crosstalk at a shared detector}{figure.caption.1}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {3}Complexity Analysis}{5}{section.3}\protected@file@percent }
-\newlabel{sec:complexity}{{3}{5}{Complexity Analysis}{section.3}{}}
-\citation{brelaz1979new}
-\@writefile{toc}{\contentsline {section}{\numberline {4}Algorithms}{6}{section.4}\protected@file@percent }
-\newlabel{sec:algorithms}{{4}{6}{Algorithms}{section.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Random Restart Monte Carlo}{6}{subsection.4.1}\protected@file@percent }
-\@writefile{loa}{\contentsline {algorithm}{\numberline {1}{\ignorespaces Random Restart Monte Carlo for fNIRS Multiplexing}}{6}{algorithm.1}\protected@file@percent }
-\newlabel{alg:monte-carlo}{{1}{6}{Random Restart Monte Carlo for fNIRS Multiplexing}{algorithm.1}{}}
-\@writefile{loa}{\contentsline {algorithm}{\numberline {2}{\ignorespaces Randomized Greedy Construction}}{6}{algorithm.2}\protected@file@percent }
-\newlabel{alg:greedy}{{2}{6}{Randomized Greedy Construction}{algorithm.2}{}}
+\newlabel{sec:intro}{{1}{1}{Introduction}{section.1}{}}
 \citation{mathewson2013nomad}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}DSATUR Heuristic}{7}{subsection.4.2}\protected@file@percent }
-\@writefile{loa}{\contentsline {algorithm}{\numberline {3}{\ignorespaces DSATUR for fNIRS Multiplexing}}{7}{algorithm.3}\protected@file@percent }
-\newlabel{alg:dsatur}{{3}{7}{DSATUR for fNIRS Multiplexing}{algorithm.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Greedy Baseline}{7}{subsection.4.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5}Experimental Evaluation}{7}{section.5}\protected@file@percent }
-\newlabel{sec:experiments}{{5}{7}{Experimental Evaluation}{section.5}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Experimental Setup}{7}{subsection.5.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Results}{8}{subsection.5.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Multiplexing Algorithm Performance on fNIRS Configurations}}{8}{table.caption.2}\protected@file@percent }
-\newlabel{tab:results}{{1}{8}{Multiplexing Algorithm Performance on fNIRS Configurations}{table.caption.2}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Time slot utilization for a 32-source configuration. Random Restart achieves perfect balance (4 sources per slot), fully utilizing the available capacity.}}{9}{figure.caption.3}\protected@file@percent }
-\newlabel{fig:color_dist}{{2}{9}{Time slot utilization for a 32-source configuration. Random Restart achieves perfect balance (4 sources per slot), fully utilizing the available capacity}{figure.caption.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Why Does Random Restart Outperform DSATUR?}{9}{subsection.5.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Comparison to Manual Assignment}{10}{subsection.5.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {6}Application: High-Density fNIRS Montage Design}{10}{section.6}\protected@file@percent }
-\newlabel{sec:application}{{6}{10}{Application: High-Density fNIRS Montage Design}{section.6}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {7}Discussion}{10}{section.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}Implications for fNIRS System Design}{10}{subsection.7.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Multiplexing solution for a 32-source, 15-detector fNIRS configuration. Sources are colored by time slot (8 colors). Detectors shown as red triangles. All 32 sources are assigned with no crosstalk.}}{11}{figure.caption.4}\protected@file@percent }
-\newlabel{fig:optical}{{3}{11}{Multiplexing solution for a 32-source, 15-detector fNIRS configuration. Sources are colored by time slot (8 colors). Detectors shown as red triangles. All 32 sources are assigned with no crosstalk}{figure.caption.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}Limitations}{11}{subsection.7.2}\protected@file@percent }
-\bibstyle{plain}
+\citation{possomurillo2026fnirs,li2026geonirs,morais2018fold}
+\citation{mathewson2013nomad}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Part I: Archival Architecture of the Classic MATLAB NOMAD Toolbox (2012--2013)}{2}{section.2}\protected@file@percent }
+\newlabel{sec:part1}{{2}{2}{Part I: Archival Architecture of the Classic MATLAB NOMAD Toolbox (2012--2013)}{section.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Optical Instrumentation and Hardware Encoding Constraints}{2}{subsection.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}The Digitizer-to-Schematic Pipeline and Legacy Coloring Suite}{3}{subsection.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Forensic Audit Findings in the Archival Codebase}{3}{subsection.2.3}\protected@file@percent }
+\citation{jensen2011graph,meyer1973equitable}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Problem Formulation, Complexity, and Uncolourability Certificates}{4}{section.3}\protected@file@percent }
+\newlabel{sec:problem}{{3}{4}{Problem Formulation, Complexity, and Uncolourability Certificates}{section.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Capacitated Detector-Disk Conflict Graphs}{4}{subsection.3.1}\protected@file@percent }
+\newlabel{thm:nphard}{{1}{4}{NP-Hardness}{theorem.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Three-Tier Instant Uncolourability Certification}{4}{subsection.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Part II: Constructive Algorithms Across Four Neuroimaging Pillars}{4}{section.4}\protected@file@percent }
+\newlabel{sec:part2}{{4}{4}{Part II: Constructive Algorithms Across Four Neuroimaging Pillars}{section.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces \textbf  {Conceptual transfer from constructive graph-coloring proof primitives to optical neuroimaging algorithms in NOMADjs.}}}{5}{table.caption.1}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{tab:lean_bridge}{{1}{5}{\textbf {Conceptual transfer from constructive graph-coloring proof primitives to optical neuroimaging algorithms in NOMADjs.}}{table.caption.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Pillar 1: Fixed-Montage Constructive Multiplexing}{5}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Pillar 2: General Montage Design Assistance}{5}{subsection.4.2}\protected@file@percent }
+\citation{markow2025uhd,jedidi2010crosstalk,kovalenko2021freq}
+\citation{markow2025uhd}
+\citation{zhang2024rytov,machida2022rytov,lin2024nonlocal}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Pillar 3: Live Acquisition Scheduling and Dynamic Re-Slotting}{6}{subsection.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Pillar 4: DOT Reconstruction and Continuous Crosstalk Demixing}{6}{subsection.4.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces \textbf  {Archival Beckman Institute montage validation (20 seeds per solver).} On \texttt  {working\_test\_montage.mat} ($64$ sources, $24$ detectors, $k=16$, $c=4$, $640$ edges), Constructive Peel+Kempe solves every instance in a single pass with over two orders of magnitude speedup. On \texttt  {LrgBlkBoth.mat} ($750$ Euclidean edges), Stage~1A certifies $\omega (G) = 18> 16$ in $0.95$~ms and reaches the certified $62/64$ global optimum before Feature~2 \texttt  {ConstructiveFinalSwap} relocates two sources to achieve $64/64$.}}{7}{table.caption.2}\protected@file@percent }
+\newlabel{tab:archival_fnirs}{{2}{7}{\textbf {Archival Beckman Institute montage validation (20 seeds per solver).} On \texttt {working\_test\_montage.mat} ($64$ sources, $24$ detectors, $k=16$, $c=4$, $\WEdges $ edges), Constructive Peel+Kempe solves every instance in a single pass with over two orders of magnitude speedup. On \texttt {LrgBlkBoth.mat} ($750$ Euclidean edges), Stage~1A certifies $\omega (G) = \LOmegaPost > 16$ in $\LCertMs $~ms and reaches the certified $62/64$ global optimum before Feature~2 \texttt {ConstructiveFinalSwap} relocates two sources to achieve $64/64$}{table.caption.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Empirical Evaluation and Cross-Domain Graph Benchmarks}{7}{section.5}\protected@file@percent }
+\newlabel{sec:experiments}{{5}{7}{Empirical Evaluation and Cross-Domain Graph Benchmarks}{section.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Archival Beckman Institute Validation and the \texttt  {LrgBlkBoth.mat} Discovery}{7}{subsection.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Stage-by-Stage Constructive Ablation}{7}{subsection.5.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces \textbf  {Archival Beckman Institute montage validation and resolution of the \texttt  {LrgBlkBoth.mat} obstruction.} (A)~Complete 16-slot assignment solving \texttt  {working\_test\_montage.mat} (64/64 sources colored, 640\ conflict edges) in 1.05~ms. (B)~Helly-violating 18-source maximum clique detected on \texttt  {LrgBlkBoth.mat} in 0.95~ms (red circles) alongside the two green relocation vectors found by \texttt  {ConstructiveFinalSwap} to reach 64/64 completion.}}{8}{figure.caption.3}\protected@file@percent }
+\newlabel{fig:archival_helly}{{1}{8}{\textbf {Archival Beckman Institute montage validation and resolution of the \texttt {LrgBlkBoth.mat} obstruction.} (A)~Complete 16-slot assignment solving \texttt {working\_test\_montage.mat} (64/64 sources colored, \WEdges \ conflict edges) in \WCKMs ~ms. (B)~Helly-violating \LOmegaPost -source maximum clique detected on \texttt {LrgBlkBoth.mat} in \LCertMs ~ms (red circles) alongside the two green relocation vectors found by \texttt {ConstructiveFinalSwap} to reach 64/64 completion}{figure.caption.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Six-Family Cross-Domain Graph Coloring Comparison}{8}{subsection.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Quantitative Systems Evaluation Across Pillars 2, 3, and 4}{8}{subsection.5.4}\protected@file@percent }
+\citation{scholkmann2014review,zhang2024rytov}
+\citation{wang2026kempe,hoang2026kempe}
+\citation{jedidi2010crosstalk,kovalenko2021freq}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces \textbf  {Stage-by-stage ablation of constructive Four-Colour mechanisms on zero-slack fNIRS arrays (20 perturbed instances per scale).} Removing the random-restart penalty progresses from greedy collapse (0\% on 128- and 256-source arrays) to high-rate single-pass or few-retry completion once degeneracy peeling, $S_k$ canonicalization, and Capacitated Kempe Moves A/B/C are combined.}}{9}{table.caption.4}\protected@file@percent }
+\newlabel{tab:ablation}{{3}{9}{\textbf {Stage-by-stage ablation of constructive Four-Colour mechanisms on zero-slack fNIRS arrays (20 perturbed instances per scale).} Removing the random-restart penalty progresses from greedy collapse (0\% on 128- and 256-source arrays) to high-rate single-pass or few-retry completion once degeneracy peeling, $S_k$ canonicalization, and Capacitated Kempe Moves A/B/C are combined}{table.caption.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces \textbf  {Cross-domain capacitated graph coloring evaluation across six structured graph families (20 instances per family).} Reported values give full-coloring solve rate (\%) and mean runtime (ms) per instance. The Constructive Peel+Kempe solver generalizes cleanly from optical detector-disk and asymmetric TDM$\times $FDM interference graphs to equitable planar 4-coloring, wireless unit-disk graphs, and compiler register-allocation graphs.}}{9}{table.caption.6}\protected@file@percent }
+\newlabel{tab:cross_domain}{{4}{9}{\textbf {Cross-domain capacitated graph coloring evaluation across six structured graph families (20 instances per family).} Reported values give full-coloring solve rate (\%) and mean runtime (ms) per instance. The Constructive Peel+Kempe solver generalizes cleanly from optical detector-disk and asymmetric TDM$\times $FDM interference graphs to equitable planar 4-coloring, wireless unit-disk graphs, and compiler register-allocation graphs}{table.caption.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces \textbf  {Runtime scaling and stage-by-stage constructive ablation across zero-slack fNIRS arrays (20 perturbed instances per scale).} (A)~Log-scale comparison showing one- to two-order-of-magnitude speedups of Constructive Peel+Kempe over Frozen DSATUR and Frozen Monte Carlo. (B)~Progression from greedy collapse (0--40\% at S0--S2) to 100\% complete zero-slack coloring at S3--S5 upon enabling Capacitated Kempe chain swaps.}}{10}{figure.caption.5}\protected@file@percent }
+\newlabel{fig:ablation}{{2}{10}{\textbf {Runtime scaling and stage-by-stage constructive ablation across zero-slack fNIRS arrays (20 perturbed instances per scale).} (A)~Log-scale comparison showing one- to two-order-of-magnitude speedups of Constructive Peel+Kempe over Frozen DSATUR and Frozen Monte Carlo. (B)~Progression from greedy collapse (0--40\% at S0--S2) to 100\% complete zero-slack coloring at S3--S5 upon enabling Capacitated Kempe chain swaps}{figure.caption.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces \textbf  {Quantitative systems benchmarks across Montage Design (Pillar~2), Live Acquisition (Pillar~3), and Reconstruction Acceleration (Pillar~4).}}}{10}{table.caption.8}\protected@file@percent }
+\newlabel{tab:systems_pillars}{{5}{10}{\textbf {Quantitative systems benchmarks across Montage Design (Pillar~2), Live Acquisition (Pillar~3), and Reconstruction Acceleration (Pillar~4).}}{table.caption.8}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Discussion and Conclusion}{10}{section.6}\protected@file@percent }
+\newlabel{sec:discussion}{{6}{10}{Discussion and Conclusion}{section.6}{}}
 \bibcite{scholkmann2014review}{1}
 \bibcite{boas2014twenty}{2}
 \bibcite{ferrari2012brief}{3}
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.3}Generalizations}{12}{subsection.7.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {8}Conclusion}{12}{section.8}\protected@file@percent }
 \bibcite{eggebrecht2014mapping}{4}
 \bibcite{fishell2019mapping}{5}
-\bibcite{brigadoi2018optodes}{6}
-\bibcite{fu2015design}{7}
-\bibcite{jensen2011graph}{8}
-\bibcite{meyer1973equitable}{9}
-\bibcite{tuza1997graph}{10}
-\bibcite{brelaz1979new}{11}
-\bibcite{mathewson2013nomad}{12}
+\bibcite{markow2025uhd}{6}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces \textbf  {Cross-domain capacitated graph coloring evaluation across six structured graph families (20 instances per family).} (A)~Constructive Peel+Kempe achieves 100\% complete-coloring solve rates across fNIRS detector-disk, asymmetric TDM$\times $FDM, icosahedral spherical, equitable planar 4-coloring, wireless unit-disk, and compiler register-interference graphs. (B)~Log-scale runtimes remain between 1.5 and 6.4~ms across all domains.}}{11}{figure.caption.7}\protected@file@percent }
+\newlabel{fig:cross_domain}{{3}{11}{\textbf {Cross-domain capacitated graph coloring evaluation across six structured graph families (20 instances per family).} (A)~Constructive Peel+Kempe achieves 100\% complete-coloring solve rates across fNIRS detector-disk, asymmetric TDM$\times $FDM, icosahedral spherical, equitable planar 4-coloring, wireless unit-disk, and compiler register-interference graphs. (B)~Log-scale runtimes remain between 1.5 and 6.4~ms across all domains}{figure.caption.7}{}}
+\bibcite{yucel2021best}{7}
+\bibcite{morais2018fold}{8}
+\bibcite{brigadoi2018optodes}{9}
+\bibcite{fu2015design}{10}
+\bibcite{mathewson2013nomad}{11}
+\bibcite{brelaz1979new}{12}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces \textbf  {Quantitative systems benchmarks across Montage Design, Live Acquisition, and DOT Reconstruction.} (A)~Icosahedral tripartite $(C_0, C_1\cup C_2)$ scalp placement delays clique saturation past 55~mm compared to Cartesian and latitude grids. (B)~Hybrid \texttt  {TDM-8}~$\times $ Klein-4 FDM doubles frame rate to 50.0~Hz relative to 16-slot TDM. (C)~Live Kempe repair preserves 95.8\% of active channel slots vs.\ 6.2\% for full Monte Carlo restarts. (D)~Rank-$q$ Sherman--Morrison--Woodbury downdates outperform full Cholesky refactorization across 1--12 dropped channels.}}{12}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:systems}{{4}{12}{\textbf {Quantitative systems benchmarks across Montage Design, Live Acquisition, and DOT Reconstruction.} (A)~Icosahedral tripartite $(C_0, C_1\cup C_2)$ scalp placement delays clique saturation past 55~mm compared to Cartesian and latitude grids. (B)~Hybrid \texttt {TDM-8}~$\times $ Klein-4 FDM doubles frame rate to 50.0~Hz relative to 16-slot TDM. (C)~Live Kempe repair preserves \LiveKempeStabPct \% of active channel slots vs.\ \LiveMCStabPct \% for full Monte Carlo restarts. (D)~Rank-$q$ Sherman--Morrison--Woodbury downdates outperform full Cholesky refactorization across 1--12 dropped channels}{figure.caption.9}{}}
+\bibcite{meyer1973equitable}{13}
+\bibcite{tuza1997graph}{14}
+\bibcite{jensen2011graph}{15}
+\bibcite{wang2026kempe}{16}
+\bibcite{hoang2026kempe}{17}
+\bibcite{dejter2025equitable}{18}
+\bibcite{possomurillo2026fnirs}{19}
+\bibcite{li2026geonirs}{20}
+\bibcite{zhang2024rytov}{21}
+\bibcite{machida2022rytov}{22}
+\bibcite{lin2024nonlocal}{23}
+\bibcite{carnevali2026caregiver}{24}
+\bibcite{benerradi2025fiveyears}{25}
+\bibcite{bulgarelli2024infancy}{26}
+\bibcite{jedidi2010crosstalk}{27}
+\bibcite{kovalenko2021freq}{28}
 \gdef \@abspage@last{13}

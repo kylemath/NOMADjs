@@ -1,0 +1,26 @@
+\begin{table}[t]
+\centering
+\caption{\textbf{Archival Beckman Institute montage validation (20 seeds per solver).} On \texttt{working\_test\_montage.mat} ($64$ sources, $24$ detectors, $k=16$, $c=4$, $\WEdges$ edges), Constructive Peel+Kempe solves every instance in a single pass with over two orders of magnitude speedup. On \texttt{LrgBlkBoth.mat} ($750$ Euclidean edges), Stage~1A certifies $\omega(G) = \LOmegaPost > 16$ in $\LCertMs$~ms and reaches the certified $62/64$ global optimum before Feature~2 \texttt{ConstructiveFinalSwap} relocates two sources to achieve $64/64$.}
+\label{tab:archival_fnirs}
+\small
+\begin{tabular}{llrrrr}
+\toprule
+Montage & Algorithm & Mean Colored & Opt./Solve (\%) & Trials & Time (ms) \\
+\midrule
+\texttt{working\_test} & MATLAB assign\_mux (2013) & 63.95 & 95\% & 281.1 & 206.82 \\
+\texttt{working\_test} & MATLAB assign\_mux (Fixed) & 63.95 & 95\% & 281.1 & 198.12 \\
+\texttt{working\_test} & MATLAB mc\_detmux (2013) & 64.00 & 100\% & 215.0 & 76.90 \\
+\texttt{working\_test} & MATLAB dsatur2\_rand & 64.00 & 100\% & 5.4 & 14.62 \\
+\texttt{working\_test} & NOMADjs MC v1 (Frozen) & 64.00 & 100\% & 1.0 & 104.85 \\
+\texttt{working\_test} & NOMADjs DSATUR v1 (Frozen) & 64.00 & 100\% & 1.0 & 9.90 \\
+\texttt{working\_test} & NOMADjs TabuSearch v1 & 61.35 & 0\% & 500.0 & 158.65 \\
+\texttt{working\_test} & Constructive Peel+Kempe (Ours) & 64.00 & 100\% & 1.0 & 1.05 \\
+\midrule
+\texttt{LrgBlkBoth} (750e) & MATLAB assign\_mux (2013) & 60.60 & 0\% & 500.0 & 637.70 \\
+\texttt{LrgBlkBoth} (750e) & MATLAB mc\_detmux (2013) & 61.00 & 5\% & 500.0 & 210.41 \\
+\texttt{LrgBlkBoth} (750e) & NOMADjs MC v1 (Frozen) & 61.00 & 5\% & 1.0 & 392.46 \\
+\texttt{LrgBlkBoth} (750e) & NOMADjs DSATUR v1 (Frozen) & 23.00 & 0\% & 1.0 & 45.62 \\
+\texttt{LrgBlkBoth} (750e) & Constructive Peel+Kempe (Ours) & 62.00 & 100\% & 1.0 & 89.63 \\
+\bottomrule
+\end{tabular}
+\end{table}

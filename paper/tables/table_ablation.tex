@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\caption{\textbf{Stage-by-stage ablation of constructive Four-Colour mechanisms on zero-slack fNIRS arrays (20 perturbed instances per scale).} Removing the random-restart penalty progresses from greedy collapse (0\% on 128- and 256-source arrays) to high-rate single-pass or few-retry completion once degeneracy peeling, $S_k$ canonicalization, and Capacitated Kempe Moves A/B/C are combined.}
+\label{tab:ablation}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{Tight-64} & \multicolumn{2}{c}{Tight-HD-128} & \multicolumn{2}{c}{WholeHead-256} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+Configuration & Solve (\%) & Time (ms) & Solve (\%) & Time (ms) & Solve (\%) & Time (ms) \\
+\midrule
+S0: Greedy (1 pass) & 40\% & 0.56 & 0\% & 4.00 & 30\% & 7.42 \\
+S1: + Peel (1B) & 15\% & 0.76 & 10\% & 4.73 & 0\% & 9.36 \\
+S2: + $S_k$ Canon (1C) & 15\% & 0.72 & 10\% & 4.69 & 0\% & 9.39 \\
+S3: + Move A (1D-A) & 100\% & 0.79 & 100\% & 5.06 & 100\% & 10.30 \\
+S4: + Move B Split (1D-B) & 100\% & 0.81 & 100\% & 5.31 & 100\% & 10.30 \\
+S5: Full 1A--1D (+Move C) & 100\% & 0.77 & 100\% & 14.90 & 100\% & 10.55 \\
+Baseline: Frozen MC(300) & 70\% & 63.86 & 0\% & 741.91 & 65\% & 923.18 \\
+Baseline: Frozen DSATUR(50) & 100\% & 1.25 & 75\% & 76.02 & 100\% & 55.27 \\
+\bottomrule
+\end{tabular}
+\end{table}

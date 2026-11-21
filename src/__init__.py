@@ -16,6 +16,32 @@ from .core.algorithms import (
     GreedyRandomColoring,
     ParallelMonteCarlo
 )
+from .core.constructive_solver import (
+    ConstructiveMultiplexSolver,
+    UncolourabilityCertificate,
+    check_uncolourability_certificates,
+)
+from .core.matlab_nomad_legacy import (
+    MatlabMtgData,
+    mathewson_mux_check,
+)
+from .core.montage_designer import (
+    generate_icosahedral_goldberg_montage,
+    constructive_final_swap_relocate,
+    DihedralHyperbraceletCache,
+)
+from .core.acquisition_scheduler import (
+    solve_tdm_fdm_klein4,
+    solve_two_pass_bright_dim_schedule,
+    live_kempe_reslot,
+)
+from .core.reconstruction_accel import (
+    WildcardPSFCache,
+    build_color_partitioned_jacobian,
+    exceeds_cap_fast_crosstalk_audit,
+    demix_slot_crosstalk,
+    SliceWoodburyTikhonovInverter,
+)
 
 __all__ = [
     'ConstrainedGraphColoringProblem',
@@ -23,6 +49,22 @@ __all__ = [
     'RandomRestartMonteCarlo',
     'DSATURColoring',
     'GreedyRandomColoring',
-    'ParallelMonteCarlo'
+    'ParallelMonteCarlo',
+    'ConstructiveMultiplexSolver',
+    'UncolourabilityCertificate',
+    'check_uncolourability_certificates',
+    'MatlabMtgData',
+    'mathewson_mux_check',
+    'generate_icosahedral_goldberg_montage',
+    'constructive_final_swap_relocate',
+    'DihedralHyperbraceletCache',
+    'solve_tdm_fdm_klein4',
+    'solve_two_pass_bright_dim_schedule',
+    'live_kempe_reslot',
+    'WildcardPSFCache',
+    'build_color_partitioned_jacobian',
+    'exceeds_cap_fast_crosstalk_audit',
+    'demix_slot_crosstalk',
+    'SliceWoodburyTikhonovInverter',
 ]
 

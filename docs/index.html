@@ -197,7 +197,9 @@
                             <div class="form-row">
                                 <label>Algorithm</label>
                                 <select id="algorithm">
-                                    <option value="monte-carlo" selected>Random Restart Monte Carlo</option>
+                                    <option value="constructive-kempe" selected>Constructive Peel + Kempe (Fast + Cert)</option>
+                                    <option value="tdm-fdm-klein4">Hybrid TDM × FDM (Klein-4 Imagent 2)</option>
+                                    <option value="monte-carlo">Random Restart Monte Carlo</option>
                                     <option value="dsatur">DSATUR</option>
                                     <option value="greedy">Greedy Random</option>
                                 </select>
@@ -540,6 +542,20 @@
 
                         <div class="form-section">
                             <h4>Coloring Settings</h4>
+                            <div class="form-row">
+                                <label>Solver</label>
+                                <select id="assign-algorithm">
+                                    <option value="constructive-kempe" selected>Constructive Peel + Kempe (Fast + Cert)</option>
+                                    <option value="tdm-fdm-klein4">Hybrid TDM × FDM (Klein-4 Imagent 2)</option>
+                                    <option value="monte-carlo">Random Restart Monte Carlo</option>
+                                    <option value="dsatur">DSATUR</option>
+                                    <option value="greedy">Greedy Random</option>
+                                </select>
+                            </div>
+                            <div class="form-row">
+                                <label>FDM Near–Far Margin (mm)</label>
+                                <input type="number" id="fdm-margin" value="10" min="0" max="30">
+                            </div>
                             <div class="form-row">
                                 <label>Style</label>
                                 <select id="coloring-style">

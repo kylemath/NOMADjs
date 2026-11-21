@@ -1,7 +1,7 @@
-\documentclass[12pt,a4paper]{article}
+\documentclass[11pt,a4paper]{article}
 
-% Packages
 \usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{graphicx}
 \usepackage{algorithm}
@@ -12,27 +12,23 @@
 \usepackage{booktabs}
 \usepackage{subcaption}
 
-\geometry{margin=1in}
-
-% Graphics path for figures
+\geometry{margin=0.92in}
 \graphicspath{{figures/}}
 
-% Theorem environments
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{definition}{Definition}
-\newtheorem{example}{Example}
 
-% Title and authors
-\title{Automated Source Multiplexing for Functional Near-Infrared Spectroscopy: \\
-A Graph Coloring Approach to Crosstalk Elimination}
+\input{tables/stats_macros.tex}
 
-\author{Kyle Mathewson \\
-Department of Psychology \\
-University of Alberta \\
-Edmonton, AB, Canada \\
+\title{Automated Optical Source Multiplexing in NOMAD and NOMADjs: \\
+Archival Design, Formal Verification, and Constructive Graph Coloring Across Four Neuroimaging Pillars}
+
+\author{Kyle E. Mathewson \\
+Department of Psychology \& Neuroscience and Mental Health Institute \\
+University of Alberta, Edmonton, AB, Canada \\
 \texttt{kyle.mathewson@ualberta.ca}}
 
 \date{\today}
@@ -42,461 +38,325 @@ Edmonton, AB, Canada \\
 \maketitle
 
 \begin{abstract}
-Functional near-infrared spectroscopy (fNIRS) systems with multiple sources and detectors require careful multiplexing design to avoid optical crosstalk---the contamination of measured signals when light from multiple sources reaches the same detector simultaneously. Despite being a critical step in fNIRS system design, source multiplexing assignment has traditionally been performed manually, a tedious and error-prone process that becomes intractable for high-density arrays. We present an automated approach that formulates the multiplexing assignment problem as a constrained graph coloring problem, where sources are nodes, time slots are colors, and crosstalk constraints define the conflict graph. We prove the problem is NP-hard in general but show that a simple random restart Monte Carlo algorithm \textbf{achieves 100\% success rate} on real fNIRS configurations---reliably finding complete, crosstalk-free solutions in under one second. Through validation on actual NOMAD system montages and extensive evaluation on synthetic configurations from 16 to 128 sources, we demonstrate that our approach reduces design time from hours to seconds while guaranteeing crosstalk-free operation. We provide an open-source implementation that enables researchers to automatically generate valid multiplexing schemes for arbitrary source-detector configurations, facilitating the design of high-density fNIRS systems for cognitive neuroscience research.
+High-density functional near-infrared spectroscopy (fNIRS) and diffuse optical tomography (DOT) rely on source multiplexing to isolate optical channels that converge onto shared photodetectors without inducing cross-channel contamination. Although the MATLAB toolbox NOMAD (\emph{Near-infrared Optical Montage Automated Design}) has supported continuous-wave and frequency-domain helmet construction across multiple laboratories since 2012, its architecture, hardware encoding rules, and combinatorial foundations have never been documented in an archival report. Here we provide both the first formal specification of the classic MATLAB NOMAD pipeline and a modern constructive algorithmic framework in NOMADjs derived from formal constructive graph coloring proofs. Modeling multiplexing as capacitated $k$-coloring with simultaneous-activation limit $c$, we prove NP-hardness and introduce a four-stage constructive solver combining three-tier uncolourability certificates, vertex support and degeneracy peeling, canonical symmetry breaking, and capacitated Kempe chain recoloring alongside four applied neuroimaging pillars: (1) instant conflict solving and impossibility certification for fixed montages; (2) icosahedral sixth-turn scalp lattice generation, live headroom guards, multi-region composition, and automated source relocation; (3) two-graph Klein-4 hybrid time- and frequency-division acquisition scheduling with sub-millisecond online fault repair; and (4) dihedral sensitivity caching, continuous crosstalk demixing, and low-rank Woodbury updates for channel-dropped tomographic inversion. Validation on archival UIUC Beckman Institute datasets solves standard 64-source montages in a single pass with two orders of magnitude speedup over Monte Carlo restarts and resolves a 13-year discrepancy on an over-constrained archival montage by certifying a three-detector Helly over-clique in under one millisecond before automatically relocating two optodes to achieve complete coverage. Across six structured graph families spanning optical imaging, general 3-connected planar triangulations, wireless sensor networks, and compiler register allocation, the constructive solver achieves a 100\% complete-coloring rate in under seven milliseconds per instance.
 \end{abstract}
 
-\textbf{Keywords:} functional near-infrared spectroscopy, fNIRS, multiplexing, time-division multiplexing, crosstalk, graph coloring, optode configuration, montage design
+\textbf{Keywords:} functional near-infrared spectroscopy, diffuse optical tomography, optical crosstalk, graph coloring, Kempe chains, time-division multiplexing, frequency-division multiplexing, NOMAD
 
 \section{Introduction}
+\label{sec:intro}
 
-Functional near-infrared spectroscopy (fNIRS) has emerged as a valuable neuroimaging technique for measuring cortical hemodynamic activity \cite{scholkmann2014review, boas2014twenty}. By measuring the absorption of near-infrared light at wavelengths sensitive to oxy- and deoxy-hemoglobin, fNIRS provides a non-invasive, portable, and relatively low-cost alternative to functional magnetic resonance imaging (fMRI) for studying brain function \cite{ferrari2012brief}.
+Functional near-infrared spectroscopy (fNIRS) and high-density diffuse optical tomography (HD-DOT) measure cortical hemoglobin concentration changes non-invasively using scalp-mounted near-infrared light emitters and sensitive photodetectors~\cite{scholkmann2014review, boas2014twenty, ferrari2012brief}. Over the past decade, neuroimaging arrays have expanded from sparse four-channel optode pairs to high-density and ultra-high-density imaging pads capable of retinotopic decoding and naturalistic brain mapping at millimeter resolution~\cite{eggebrecht2014mapping, fishell2019mapping, markow2025uhd, carnevali2026caregiver, benerradi2025fiveyears}. As optode spacing decreases toward the six- to fifteen-millimeter regime, however, light scattered from multiple simultaneously illuminated laser fibers can arrive at the same photon counting detector, creating severe optical crosstalk that corrupts amplitude and phase estimates across channels~\cite{yucel2021best, scholkmann2014review}.
 
-Modern fNIRS systems employ multiple light sources and detectors distributed over the scalp to achieve spatial coverage of cortical regions of interest. As the number of optodes increases to improve spatial resolution and coverage, a fundamental engineering challenge emerges: \textbf{optical crosstalk}. When multiple sources are illuminated simultaneously, light from different sources can reach the same detector, contaminating the measured signals and making it impossible to isolate the contribution of individual source-detector channels.
+To prevent detector contamination while preserving adequate whole-head sampling rates, instruments group sources into sequential time-division multiplexing (TDM) slots or orthogonal frequency-division multiplexing (FDM) carrier banks. Determining a conflict-free assignment that respects hardware bank capacities across dozens or hundreds of interlocking three-dimensional scalp locations has historically been performed either by manual visual inspection of helmet schematics or by randomized trial-and-error scripts~\cite{mathewson2013nomad}. Manual assignment becomes prohibitively slow and error-prone beyond twenty to thirty sources, whereas blind random-restart heuristics spin without termination guarantees whenever dense overlapping detectors render full assignment mathematically impossible. Recent multi-dataset fNIRS foundation models and geometry-aware pretraining frameworks further underscore the demand for reproducible, hardware-verified montage specifications in standardized coordinate spaces~\cite{possomurillo2026fnirs, li2026geonirs, morais2018fold}.
 
-\subsection{The Multiplexing Problem}
+The present report addresses two complementary goals in a single unified reference. First, Part~I provides the first complete archival technical specification of the classic MATLAB NOMAD toolbox developed at the Beckman Institute for Advanced Science and Technology in 2012--2013~\cite{mathewson2013nomad}, documenting its dual-wavelength hardware bank encoding, Polhemus digitizer ingestion, crossword helmet schematics, graphical verification audits, and six legacy graph colorers while reporting three previously undocumented implementation bugs uncovered during bit-exact software auditing. Second, Part~II introduces a constructive algorithmic overhaul implemented in the open-source Python and browser-based NOMADjs platform, translating primitives from a formal constructive proof of the Four-Colour Theorem into fast deterministic algorithms across four neuroimaging pillars: fixed-montage multiplexing with mathematical impossibility certificates, proactive three-dimensional montage design, live hybrid time-and-frequency acquisition scheduling, and accelerated tomographic reconstruction with continuous crosstalk demixing.
 
-The standard solution to optical crosstalk is \textbf{time-division multiplexing (TDM)}: sources are grouped into time slots, with only one group active at a time. Sources within the same time slot must be spatially separated such that their light cannot reach common detectors. This creates a combinatorial optimization problem:
+\section{Part I: Archival Architecture of the Classic MATLAB NOMAD Toolbox (2012--2013)}
+\label{sec:part1}
 
-\begin{quote}
-\textit{Given a set of sources and detectors with known positions, assign each source to a time slot such that no two sources in the same slot can both reach the same detector, while respecting the maximum number of sources that can be active simultaneously.}
-\end{quote}
+\subsection{Optical Instrumentation and Hardware Encoding Constraints}
 
-Despite the importance of this problem, it has received surprisingly little attention in the fNIRS literature. Current practice relies on:
+Classic frequency-domain near-infrared instruments manufactured by ISS Inc.\ (OxiplexTS, Imagent, and Boxy acquisition suites) drive laser diodes through fiber-optic bundles partitioned into discrete laser banks and multiplexed time slots. In the standard dual-wavelength configuration originally deployed across the Cognitive Neuroimaging Laboratory (CNL) and Developmental Optical Imaging Laboratory (DOIL) at the University of Illinois, a single Imagent console housed four physical multiplexer banks each cycling across sixteen sequential time slots at two diagnostic wavelengths (830~nm and 690~nm), yielding 64 single-wavelength laser outputs paired into 32 co-localized dual-wavelength source fibers and supporting up to $c = 4$ simultaneously illuminated dual-wavelength source positions across $k = 16$ TDM steps.
 
-\begin{enumerate}
-    \item \textbf{Manual assignment}: Researchers visually inspect the montage and manually assign sources to time slots, checking for conflicts by hand. This is tedious, error-prone, and becomes impractical for arrays with more than 20-30 sources.
-    
-    \item \textbf{Ad-hoc heuristics}: Some systems use simple rules (e.g., assign alternating sources to different slots) that work for regular grids but fail for irregular or high-density configurations.
-    
-    \item \textbf{Conservative over-allocation}: Using more time slots than necessary to ensure no conflicts, at the cost of reduced temporal resolution.
-\end{enumerate}
+To accommodate 24 photomultiplier tube (PMT) detectors across synchronized twin consoles while preventing RF interference and trigger ambiguity, the archival pipeline divided detector labels by ASCII capitalization between the master triggering unit and the subordinate unit (with CNL ordering \texttt{mnopABCDEFGHefghabcdijkl} and DOIL ordering \texttt{EFGHefghmnopijklabcdABCD} in \texttt{helm\_draw\_mtg\_out.m}). Each source assigned to abstract time slot $\phi(s) \in \{1,\dots,16\}$ and physical bank index $b \in \{1,\dots,4\}$ received a one-indexed Boxy hardware channel mapping $\text{mux}_{\text{wvl}}(s) = 2\phi(s) - (b \bmod 2) \in \{1,\dots,32\}$ (so odd banks emitted wavelength one before wavelength two, whereas even banks alternated parity). Subsequent export modules formatted source-detector channel tables (\texttt{Output\_mtg\_combined.m}) for downstream optical co-registration software (OCP, P\_POD, and OPT3D) and generated machine-readable Boxy graph definition files (\texttt{GDFTextFileGenerator\_KM.m}) color-coded across five calibrated inter-optode distance bands (below minimum separation in black; 17--25~mm in red; 25--38~mm in blue; 38--49~mm in light blue; and 49--60~mm in pale blue).
 
-None of these approaches is satisfactory for the high-density fNIRS systems increasingly used in cognitive neuroscience \cite{eggebrecht2014mapping, fishell2019mapping}.
+\subsection{The Digitizer-to-Schematic Pipeline and Legacy Coloring Suite}
 
-\subsection{Contributions}
+Researchers constructed custom whole-head montages by digitizing rigid plastic helmet holes in three dimensions using a Polhemus FastTrak stylus (\texttt{.elp} files) and rendering an interactive two-dimensional ``crossword'' representation mapping alternating rows of source grommets and vertically elongated detector grommets (\texttt{helmet\_schem\_maker.m} and \texttt{helm\_draw\_sch.m}). Once optode locations were selected over target cortical areas (\texttt{make\_the\_montage.m}), the toolbox computed the pairwise source-detector Euclidean distance matrix and defined the binary adjacency matrix of the source conflict graph ($E_{ij} = 1$ whenever two sources fell within maximum transmission range $\Delta = 60\text{ mm}$ of any shared detector).
 
-In this paper, we present the first systematic algorithmic treatment of the fNIRS source multiplexing problem. Our contributions are:
+To solve the resulting multiplexing assignment automatically, the toolbox executed a multi-trial wrapper (\texttt{assign\_the\_mux.m}) dispatching any of six specialized coloring routines in the \texttt{colourers/} directory: detector-ordered randomized slot allocation (\texttt{assign\_mux.m}), randomized source-and-detector walk (\texttt{assign\_mux\_src.m}), adjacency-backed detector walks (\texttt{mc\_det.m} and \texttt{mc\_detmux.m}), randomized degree-of-saturation ordering (\texttt{dsatur2\_rand.m}), and static-degree-first ordering (\texttt{greedy\_rand.m}). Whenever incomplete trials left unassigned sources, a post-hoc hardware helper (\texttt{FinalSwap.m}) scanned empty helmet grommets to physically relocate stranded optodes toward positions maximizing valid in-range detectors while minimizing short-separation saturation. Finally, a dedicated graphical diagnostic (\texttt{MathewsonMuxCheck.m}) plotted the full source-by-source conflict matrix alongside sixteen per-slot distance panels, flagging any detector receiving light from two or more same-slot sources and computing both the nearest-interferer distance ratio and millimeter margin (\texttt{cross\_ratio} and \texttt{cross\_diff}).
 
-\begin{enumerate}
-    \item \textbf{Problem formalization}: We formulate source multiplexing as a constrained graph coloring problem, providing a rigorous mathematical framework (Section \ref{sec:problem}).
-    
-    \item \textbf{Complexity analysis}: We prove the problem is NP-hard in general, explaining why simple heuristics often fail (Section \ref{sec:complexity}).
-    
-    \item \textbf{Effective algorithms}: We present and evaluate several algorithms, demonstrating that a random restart Monte Carlo approach consistently finds optimal solutions for practical fNIRS configurations (Section \ref{sec:algorithms}).
-    
-    \item \textbf{Empirical validation}: Through extensive experiments on realistic fNIRS montages, we show that our approach solves problems that would take hours manually in under one second (Section \ref{sec:experiments}).
-    
-    \item \textbf{Open-source software}: We provide a complete Python implementation enabling researchers to automatically generate valid multiplexing schemes for arbitrary configurations.
-\end{enumerate}
+\subsection{Forensic Audit Findings in the Archival Codebase}
 
-\subsection{Related Work}
+Porting and executing the complete 2013 MATLAB codebase against the two archival montage files bundled with the repository (\texttt{working\_test\_montage.mat} and \texttt{LrgBlkBoth.mat}) uncovered three subtle historical anomalies that explain longstanding empirical behavior across laboratories using the legacy toolbox. First, in both detector-walk routines, the loop clearing the per-detector slot availability mask executed unconditionally outside the success conditional (\texttt{assign\_mux.m} line~68 and \texttt{assign\_mux\_src.m} line~69): whenever a source could not be colored, the final unsuccessful candidate token in the permutation list was erroneously zeroed out across all neighboring detectors, artificially starving subsequent sources (an artifact absent in \texttt{mc\_detmux.m}). Second, in \texttt{FinalSwap.m} (lines~40--42), distance computation during candidate hole evaluation accidentally referenced the detector $x$-coordinate for all three Cartesian axes (\texttt{det\_xyz(i\_det, 1)} for $x$, $y$, and $z$ displacements). Auditing the saved 2013 solution inside \texttt{LrgBlkBoth.mat} with \texttt{MathewsonMuxCheck} confirms that its relocated optodes left \LSavedCrossPairs\ active crosstalk pairs spanning \LSavedDetColls\ detector collisions hidden inside the saved file.
 
-\textbf{fNIRS instrumentation and methodology.} Comprehensive reviews of fNIRS technology cover source-detector configurations, signal processing, and applications \cite{scholkmann2014review, ferrari2012brief, boas2014twenty}. While these works acknowledge the importance of proper optode arrangement and crosstalk avoidance, they do not provide algorithmic solutions to the multiplexing problem.
+Third, and most consequentially, the Monte Carlo heuristic consistently solved \texttt{working\_test\_montage.mat} at 100\% completion (\WEdges\ edges) yet stalled at 61 or 62 of 64 sources on \texttt{LrgBlkBoth.mat} despite identical optode counts ($n=64, m=24, k=16, c=4$) and single-detector neighborhood sizes everywhere bounded by 16 sources. Exact clique analysis in Part~II proves why this stalled for thirteen years: even though no single detector enclosed more than 16 sources, three overlapping detectors on the posterior-inferior rim formed a Helly-violating triangle whose joint sources induced a pairwise-complete clique of size $\LOmegaPre$ on the saved conflict matrix (and $\LOmegaPost$ on the post-swap coordinates), rendering full 64-source assignment without physical optode relocation mathematically impossible.
 
-\textbf{High-density fNIRS systems.} Recent advances in high-density diffuse optical tomography (HD-DOT) have pushed the boundaries of fNIRS spatial resolution \cite{eggebrecht2014mapping, fishell2019mapping}. These systems face particularly acute multiplexing challenges due to their large number of optodes, motivating the need for automated design tools.
-
-\textbf{Optode placement optimization.} Several studies have addressed the related problem of optimal optode placement for brain region coverage \cite{brigadoi2018optodes, fu2015design}. Our work is complementary: given a set of optode positions, we solve the multiplexing assignment problem.
-
-\textbf{Graph coloring.} The graph coloring problem is a classical topic in combinatorial optimization \cite{jensen2011graph}. Our problem is a variant with capacity constraints, related to equitable coloring \cite{meyer1973equitable} and list coloring \cite{tuza1997graph}. While these theoretical frameworks exist, they have not been applied to fNIRS multiplexing.
-
-\section{Problem Formulation}
+\section{Problem Formulation, Complexity, and Uncolourability Certificates}
 \label{sec:problem}
 
-\subsection{fNIRS System Model}
+\subsection{Capacitated Detector-Disk Conflict Graphs}
 
-Consider an fNIRS system with:
-\begin{itemize}
-    \item $n$ light sources $S = \{s_1, \ldots, s_n\}$ positioned on the scalp at locations $p(s_i) \in \mathbb{R}^3$
-    \item $m$ light detectors $D = \{d_1, \ldots, d_m\}$ positioned at locations $p(d_j) \in \mathbb{R}^3$
-    \item A maximum source-detector distance $\Delta$ (typically 30-50mm) beyond which detected light intensity is negligible
-    \item $k$ time slots in the multiplexing cycle
-    \item A maximum of $c$ sources that can be active simultaneously (due to hardware or power constraints)
-\end{itemize}
+Let $S = \{s_1,\dots,s_n\}$ denote light sources at three-dimensional scalp coordinates $p(s_i) \in \mathbb{R}^3$, let $D = \{d_1,\dots,d_m\}$ denote detectors at $p(d_j) \in \mathbb{R}^3$, and let $\text{dist}(\cdot,\cdot)$ denote either Euclidean chord distance or spherical scalp geodesic arc distance. Under a maximum optical interference radius $\Delta$ (typically 35--60~mm in CW/FD-fNIRS and up to 90~mm in UHD-DOT), each detector $d$ induces a neighborhood clique $N_\Delta(d) = \{s \in S : \text{dist}(p(s), p(d)) \le \Delta\}$. The source conflict graph $G = (S, E)$ is the union of these detector cliques, $E = \bigcup_{d \in D} \binom{N_\Delta(d)}{2}$. Given $k$ time slots and hardware slot capacity $c$, the optical multiplexing problem seeks an assignment $\phi: S \to \{0,1,\dots,k\}$ maximizing colored sources $|\{s \in S : \phi(s) > 0\}|$ subject to no monochromatic edges ($\forall (u,v) \in E,\; \phi(u)=\phi(v) \implies \phi(u)=0$) and uniform capacity ($\forall t \in \{1,\dots,k\},\; |\phi^{-1}(t)| \le c$).
 
-\subsection{Crosstalk Constraint}
-
-Two sources $s_i$ and $s_j$ \textbf{conflict} if activating them simultaneously would cause crosstalk at some detector:
-
-\begin{definition}[Source Conflict]
-Sources $s_i$ and $s_j$ conflict if there exists a detector $d \in D$ such that both sources are within detection range:
-\[
-\text{conflict}(s_i, s_j) \iff \exists d \in D: \|p(s_i) - p(d)\| \leq \Delta \land \|p(s_j) - p(d)\| \leq \Delta
-\]
-\end{definition}
-
-This naturally defines a \textbf{conflict graph} $G = (S, E)$ where sources are vertices and edges connect conflicting source pairs:
-\[
-(s_i, s_j) \in E \iff \text{conflict}(s_i, s_j)
-\]
-
-\subsection{Multiplexing Assignment Problem}
-
-\begin{definition}[fNIRS Multiplexing Assignment]
-Given sources $S$, detectors $D$, detection range $\Delta$, $k$ time slots, and capacity $c$, find an assignment $\phi: S \rightarrow \{0, 1, \ldots, k\}$ such that:
-
-\begin{enumerate}
-    \item \textbf{No crosstalk}: Conflicting sources are not assigned to the same slot:
-    \[
-    \forall (s_i, s_j) \in E: \phi(s_i) \neq \phi(s_j) \text{ or } \phi(s_i) = 0 \text{ or } \phi(s_j) = 0
-    \]
-    
-    \item \textbf{Capacity constraint}: At most $c$ sources per time slot:
-    \[
-    \forall t \in \{1, \ldots, k\}: |\{s \in S : \phi(s) = t\}| \leq c
-    \]
-    
-    \item \textbf{Maximize coverage}: Minimize unassigned sources (where $\phi(s) = 0$ indicates unassigned):
-    \[
-    \text{minimize } |\{s \in S : \phi(s) = 0\}|
-    \]
-\end{enumerate}
-\end{definition}
-
-This is precisely a \textbf{graph coloring problem with capacity constraints}: we seek to color the conflict graph with $k$ colors such that adjacent vertices have different colors and each color is used at most $c$ times.
-
-\subsection{Conflict Graph Structure}
-
-The spatial nature of fNIRS systems creates conflict graphs with characteristic structure:
-
-\begin{proposition}
-If detectors are well-separated (pairwise distance $> 2\Delta$), the conflict graph decomposes into independent cliques, one per detector.
-\end{proposition}
-
-\begin{proof}
-If detector $d_j$ is more than $2\Delta$ from all other detectors, then any two sources within range of $d_j$ are both within distance $\Delta$ of $d_j$ (and hence conflict), but neither can be within range of any other detector. Thus, sources around each detector form a clique, and these cliques are independent.
-\end{proof}
-
-In practice, detectors often have overlapping coverage regions, creating more complex conflict structures. Figure \ref{fig:conflict_graph} illustrates a typical conflict graph from an fNIRS montage.
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.65\textwidth]{conflict_graph.pdf}
-\caption{Conflict graph for a 32-source, 15-detector fNIRS configuration. Nodes represent sources, colored by their assigned time slot. Edges connect sources that cannot be in the same slot due to crosstalk at a shared detector.}
-\label{fig:conflict_graph}
-\end{figure}
-
-\section{Complexity Analysis}
-\label{sec:complexity}
-
-\begin{theorem}
-The fNIRS multiplexing assignment problem is NP-hard.
+\begin{theorem}[NP-Hardness]
+\label{thm:nphard}
+Determining whether a capacitated fNIRS conflict graph $G$ admits a complete conflict-free $(k,c)$-assignment is NP-hard, even when limited to unit capacity $c=1$.
 \end{theorem}
-
 \begin{proof}
-We reduce from the classical graph $k$-coloring problem. Given an arbitrary graph $G = (V, E)$ and integer $k$, construct an fNIRS instance:
-
-\begin{enumerate}
-    \item Place sources at arbitrary distinct positions corresponding to vertices in $V$
-    \item For each edge $(v_i, v_j) \in E$, place a detector at the midpoint of $v_i$ and $v_j$, with $\Delta$ chosen so both endpoints are within range
-    \item Set capacity $c = 1$
-    \item Set number of time slots to $k$
-\end{enumerate}
-
-Two sources conflict in the fNIRS instance if and only if the corresponding vertices are adjacent in $G$. With capacity 1, the fNIRS problem reduces to standard graph $k$-coloring, which is NP-complete.
+Given an arbitrary simple graph $H = (V, E_H)$ and integer $k$, embed vertices $V$ at arbitrary distinct coordinates in $\mathbb{R}^3$, place a virtual detector at the midpoint of each edge $e \in E_H$ with $\Delta$ spanning half the maximum inter-vertex separation (or rescale vertices to lie pairwise beyond $2\Delta$ while placing one detector within $\Delta$ of each edge's endpoints via higher-dimensional embedding), and set $c=1$. Because capacity $c=1$ reduces trivially in polynomial time to standard $k$-colorability on $H$, general $(k,c)$-multiplexing is NP-hard~\cite{jensen2011graph, meyer1973equitable}.
 \end{proof}
 
-\textbf{Practical implications.} This result explains why simple heuristics can fail: there is no efficient algorithm guaranteed to find optimal solutions for all inputs (unless P = NP). However, the specific structure of fNIRS conflict graphs---arising from spatial proximity rather than arbitrary edge patterns---may admit effective heuristics for practical instances.
+\subsection{Three-Tier Instant Uncolourability Certification}
 
-\section{Algorithms}
-\label{sec:algorithms}
+Legacy heuristics provide no distinction between an algorithmically difficult feasible montage and an algebraically impossible configuration. Because detector-disk intersection graphs in three dimensions do not inherit Helly's convexity theorem across triples of non-axis-aligned balls, keeping every single detector load $|N_\Delta(d)| \le k$ is necessary but insufficient for colorability. In Stage~1A of our constructive framework, we certify uncolourability in under one millisecond (\LCertMs~ms on \texttt{LrgBlkBoth.mat}) through three hierarchical bounds.
 
-We present three algorithms for fNIRS multiplexing assignment, ranging from simple baselines to our recommended approach.
+\begin{definition}[Three-Tier Uncolourability Certificate]
+A configuration $(G, k, c)$ carries a verifiable uncolourability certificate whenever its maximum assignable source upper bound $|S_{\max}|$ falls strictly below $|S|$ under any of three obstructions: (1) a \textbf{Maximum Clique Packing Bound}, $|S_{\max}| \le |S| - \sum_{j=1}^r \max(0, |C_j| - k)$, computed over vertex-disjoint maximal cliques $\{C_j\}$ extracted via degeneracy-ordered Bron--Kerbosch search with Tomita pivoting (isolating both single-detector overloads $|N_\Delta(d)| > k$ and multi-detector Helly triangle cliques); (2) a \textbf{Hall Detector-Union Bottleneck Bound}, $|W_{\text{colored}}| \le k \cdot \min(c, \alpha(G[W]))$, evaluated over disjoint detector clusters $W = \bigsqcup_{i=1}^q N_\Delta(d_i)$ whose independence number $\alpha(G[W]) \le q < c$ caps per-color utilization inside $W$; and (3) a \textbf{Global Capacity Deficit Bound}, $|S_{\max}| \le k \cdot c$, or fractional odd-cycle chromatic bound $\lceil |V(H)|/\min(c,\alpha(H)) \rceil > k$.
+\end{definition}
 
-\subsection{Random Restart Monte Carlo}
+\section{Part II: Constructive Algorithms Across Four Neuroimaging Pillars}
+\label{sec:part2}
 
-Our primary algorithm combines randomized greedy construction with multiple restarts:
+Rather than scattering randomized greedy trials across an unguided $k^n$ search space, NOMADjs imports structural decomposition, symmetry quotienting, and chain-recoloring theorems developed during formal verification of the Four-Colour Theorem. Table~\ref{tab:lean_bridge} summarizes the correspondence between each mathematical mechanism and its applied neuroimaging module.
 
-\begin{algorithm}[H]
-\caption{Random Restart Monte Carlo for fNIRS Multiplexing}
-\label{alg:monte-carlo}
-\begin{algorithmic}[1]
-\Require Conflict graph $G$, time slots $k$, capacity $c$, trials $T$
-\Ensure Best assignment found
-\State $\phi^* \leftarrow \emptyset$; $\text{best} \leftarrow 0$
-\For{$t = 1$ to $T$}
-    \State $\phi \leftarrow$ \textsc{RandomizedGreedy}($G, k, c$)
-    \If{$|\{s : \phi(s) > 0\}| > \text{best}$}
-        \State $\phi^* \leftarrow \phi$; $\text{best} \leftarrow |\{s : \phi(s) > 0\}|$
-    \EndIf
-    \If{all sources assigned} \Return $\phi^*$ \EndIf
-\EndFor
-\State \Return $\phi^*$
-\end{algorithmic}
-\end{algorithm}
+\begin{table}[t]
+\centering
+\caption{\textbf{Conceptual transfer from constructive graph-coloring proof primitives to optical neuroimaging algorithms in NOMADjs.}}
+\label{tab:lean_bridge}
+\small
+\begin{tabular}{lll}
+\toprule
+Constructive Proof Primitive & Optical Neuroimaging Mechanism & Pillar \& Module \\
+\midrule
+Degeneracy \& Support Transport & Isolated peeling \& extendable stack order & Pillar 1 (\texttt{constructive\_solver}) \\
+Canonical $S_k$ Frontier Ordering & Eliminates $k!$ slot permutation symmetries & Pillar 1 (\texttt{constructive\_solver}) \\
+Kempe Chain Recoloring & Capacitated Moves A/B/C \& Birkhoff split & Pillars 1, 3 (\texttt{acquisition\_scheduler}) \\
+Bounded-Frontier \texttt{glue/forget} & Strip tangle sweeps \& Woodbury slice updates & Pillars 1, 4 (\texttt{reconstruction\_accel}) \\
+Sixth-Turn Icosahedral Lattice & Uniform tripartite $(C_0, C_1\cup C_2)$ scalp grid & Pillar 2 (\texttt{montage\_designer}) \\
+Klein-4 \texttt{Color4} XOR Group & Hybrid $k$-TDM $\times$ 4-FDM bank completion & Pillar 3 (\texttt{acquisition\_scheduler}) \\
+Dihedral Hyperbracelets & Symmetry-reduced optode \& PSF sensitivity LUTs & Pillars 2, 4 (\texttt{montage\_designer}) \\
+Suffix Envelope Pruning (\texttt{exceedsCap}) & $O(1)$ continuous CW crosstalk pruning & Pillar 4 (\texttt{reconstruction\_accel}) \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-The key insight is that different random orderings of sources and time slots explore different parts of the solution space. For fNIRS configurations, which typically have many valid solutions, a moderate number of trials (100-1000) is usually sufficient to find an optimal assignment.
+\subsection{Pillar 1: Fixed-Montage Constructive Multiplexing}
 
-\begin{algorithm}[H]
-\caption{Randomized Greedy Construction}
-\label{alg:greedy}
-\begin{algorithmic}[1]
-\Require Conflict graph $G = (S, E)$, time slots $k$, capacity $c$
-\Ensure Assignment $\phi$
-\State Initialize $\phi(s) = 0$ for all $s \in S$
-\State Create slot list $T = [1, \ldots, 1, 2, \ldots, 2, \ldots, k, \ldots, k]$ ($c$ copies each)
-\State Randomly shuffle $T$ and sources $S$
-\For{each source $s \in S$}
-    \For{each slot $t \in T$}
-        \If{no neighbor of $s$ in $G$ has $\phi = t$}
-            \State $\phi(s) \leftarrow t$; remove one copy of $t$ from $T$; \textbf{break}
-        \EndIf
-    \EndFor
-\EndFor
-\State \Return $\phi$
-\end{algorithmic}
-\end{algorithm}
+For any fixed montage, \texttt{ConstructiveMultiplexSolver} precedes search with three deterministic polynomial stages before applying targeted Kempe recoloring only at genuine bottlenecks. First, \textbf{Support and Degeneracy Peeling} strips isolated sources ($\deg(v) = 0$) for deferred equitable allocation and iteratively removes minimum-degree vertices from the active subgraph $H$, tagging vertices satisfying $\deg_H(v) + \lfloor (|V(H)| - 1)/c \rfloor < k$ as unconditionally greedy-extendable and reversing the peel stack so the densest overlapping core is colored first. Second, \textbf{Canonical $S_k$ Symmetry Breaking} maintains a frontier index of already opened time slots, restricting fresh assignments to already-active slots plus at most one new slot index ($\text{max\_opened} + 1$) while breaking ties toward least-loaded active slots to eliminate $k!$ redundant slot permutations and preserve capacity balance automatically.
 
-\textbf{Complexity.} Each trial runs in $O(|S|^2)$ time. With $T$ trials, total complexity is $O(T \cdot |S|^2)$.
+When a vertex $u$ encounters all locally valid slots blocked either by neighbor conflicts or by saturated global capacity ($|V_\beta| = c$), \textbf{Capacitated Kempe Chain Operations} (Stage~1D) unlock $u$ directly without restarting. \textbf{Move~A (Capacity-Transfer Swap)} identifies a conflict-free but saturated slot $\beta \notin \phi(N(u))$ and a spare slot $\alpha$ ($|V_\alpha| < c$), extracting either a single $(\alpha,\beta)$-Kempe component $C$ disjoint from $N_\alpha(u)$ with excess $1 \le |C \cap V_\beta| - |C \cap V_\alpha| \le c - |V_\alpha|$ or a complementary subset-sum component pair $(C_1, C_2)$, flipping $\alpha \leftrightarrow \beta$ to transfer capacity off $\beta$ for $u$. \textbf{Move~B (Neighborhood-Clearing Swap)} handles both spare and saturated blocker colors $\alpha \in \phi(N(u))$ whenever flipping the $(\alpha,\beta)$-component $C(N_\alpha(u))$ avoids $N_\beta(u)$ and respects capacity $c$ (simultaneously clearing $\alpha$ from $u$'s neighborhood and releasing capacity when $\alpha$ exceeds $\beta$ inside $C$); when $|N_\alpha(u)| = 2$ and the joint chain collides with $N_\beta(u)$, a \textbf{Birkhoff--Heawood Split} independently clears the two neighbors across distinct partner chains $(\alpha,\beta)$ and $(\alpha,\gamma)$. Finally, \textbf{Move~C (Tabu Kempe Slide)} shifts $u$ into a uniquely occupied neighbor slot while freezing $u$ and recursively applying Move~A/B to the displaced neighbor, whereas elongated cortical strip arrays may invoke \textbf{Stage~1E (\texttt{frontier\_tangle\_sweep})} to perform exact bounded-frontier dynamic programming in a capacity-canonicalized trie.
 
-\subsection{DSATUR Heuristic}
+\subsection{Pillar 2: General Montage Design Assistance}
 
-The Degree of Saturation (DSATUR) algorithm \cite{brelaz1979new} is a classical graph coloring heuristic that prioritizes vertices with the most constrained color choices. We adapt it for capacity constraints:
+Because over-crowded detector clusters cause uncolourability before solving even begins, NOMADjs embeds four proactive montage construction tools inside \texttt{montage\_designer.py}. To overcome polar crowding in latitude-longitude caps and non-uniform diagonal conflicts in Cartesian projections, \texttt{generate\_icosahedral\_goldberg\_montage} subdivides a spherical icosahedron to frequency $\nu$ (spreading twelve fifth-turn pentagonal defects symmetrically among hexagonal vertices) and applies canonical tripartite vertex coloring $(C_0, C_1, C_2)$: detectors occupy independent set $C_0$ (one-third of vertices) while sources populate $C_1 \cup C_2$ (two-thirds), enclosing every source within an equilateral detector triangle and strictly bounding $\omega(G)$. Both Euclidean chord distance and exact spherical geodesic arc distance $R \arccos(\hat{p}_1 \cdot \hat{p}_2)$ are supported.
 
-\begin{algorithm}[H]
-\caption{DSATUR for fNIRS Multiplexing}
-\label{alg:dsatur}
-\begin{algorithmic}[1]
-\Require Conflict graph $G = (S, E)$, time slots $k$, capacity $c$
-\Ensure Assignment $\phi$
-\State Initialize $\phi(s) = 0$, saturation $\sigma(s) = 0$ for all $s$
-\State Create slot list $T$ as in Algorithm \ref{alg:greedy}
-\While{unassigned sources exist and $T \neq \emptyset$}
-    \State $s^* \leftarrow \arg\max_{s:\phi(s)=0} (\sigma(s), \deg(s))$
-    \State $N_t \leftarrow \{\phi(s') : s' \in \text{neighbors}(s^*), \phi(s') > 0\}$
-    \State $t^* \leftarrow$ first slot in $T$ not in $N_t$
-    \If{$t^*$ exists}
-        \State $\phi(s^*) \leftarrow t^*$; remove $t^*$ from $T$
-        \State Update $\sigma$ for neighbors of $s^*$
-    \Else
-        \State \textbf{break}
-    \EndIf
-\EndWhile
-\State \Return $\phi$
-\end{algorithmic}
-\end{algorithm}
+During interactive placement, \texttt{evaluate\_candidate\_optode\_headroom} flags red/amber/green headroom warnings ($k - \max(\omega(G), \max_d |N_\Delta(d)|)$) and catches 3-detector Helly triangles in real time. When a montage carries unavoidable cliques, \texttt{constructive\_final\_swap\_relocate} automatically moves clique-overloading sources into vacant helmet holes in 3D, solving the historical \texttt{LrgBlkBoth.mat} failure to full 64/64 completion. For dual-hemisphere or multi-patch probes, \texttt{solve\_multi\_roi\_cut\_and\_meet} adapts algebraic planar-separator composition (\texttt{ClaimGlue}) to solve separate patches under split capacities and merge across their boundary separator via an $S_k$ permutation and 1-step Kempe boundary repair, while \texttt{DihedralHyperbraceletCache} quotients each detector's 12-sector quantized Boxy neighborhood under dihedral symmetry $D_{12}$ for rapid sensitivity profiling.
 
-DSATUR is deterministic and faster than random restart for a single run, but our experiments show it often finds suboptimal solutions for fNIRS configurations.
+\subsection{Pillar 3: Live Acquisition Scheduling and Dynamic Re-Slotting}
 
-\subsection{Greedy Baseline}
+Modern continuous-wave and frequency-domain systems combine time multiplexing with orthogonal frequency banks or variable integration dwells, creating structured multi-graph coloring instances~\cite{markow2025uhd, jedidi2010crosstalk, kovalenko2021freq}. Extending notes documented by Edward Maclin for 32-channel Boxy/Imagent hardware (four FDM banks $f \in \mathrm{Color4} = \{0,1,2,3\}$ across eight TDM Switch-8 steps), \texttt{solve\_tdm\_fdm\_klein4} decomposes pairwise proximity into two physical interference graphs: a \textbf{hard time-slot graph} $G_{\text{hard}}$ forbidding co-slot firing regardless of frequency whenever any shared detector lies within PMT saturation range ($\Delta_{\text{sat}} = 20\text{ mm}$) or violates the asymmetric near--far shot-noise margin ($r_{\min} \le \Delta_{\text{meas}}$ and $r_{\max} - r_{\min} < \delta_{\text{margin}}$, default 10~mm), and a \textbf{soft co-frequency graph} $G_{\text{soft}}$ forbidding co-slot, same-frequency firing within $\Delta_{\text{coh}} = 60\text{ mm}$. Because $E_{\text{hard}} \subsetneq E_{\text{soft}}$, sources staggered in distance by at least $\delta_{\text{margin}}$ share a single TDM step on distinct Klein-4 banks completed via the algebraic XOR identity $f_4 = f_1 \oplus f_2 \oplus f_3$, halving TDM cycle length and doubling acquisition rate in Hz.
 
-A simple baseline that assigns sources in random order to the first available slot, without the strategic ordering of DSATUR.
+For UHD-DOT instruments spanning 6.5--90~mm channels with extreme dynamic range~\cite{markow2025uhd}, \texttt{solve\_two\_pass\_bright\_dim\_schedule} splits superficial/peripheral arrays into a fast near-pass conflict graph ($\Delta_{\text{near}} \approx 38\text{--}45\text{ mm}$, short dwell) and core deep-ROI emitters into a sparse far-pass graph ($\Delta_{\text{far}} = 80\text{--}90\text{ mm}$, long dwell). During active recording, \texttt{live\_kempe\_reslot} and \texttt{allocate\_live\_roi\_oversampling\_slots} inject emergency conflict edges (e.g., hair-coupled probe motion) or assign secondary time slots to active functional ROI optodes using single-component Kempe repairs in fractions of a millisecond while preserving existing channel slot indices to avoid Boxy phase-lock dropouts.
 
-\section{Experimental Evaluation}
+\subsection{Pillar 4: DOT Reconstruction and Continuous Crosstalk Demixing}
+
+The final pillar accelerates sensitivity modeling and inverse image reconstruction in \texttt{reconstruction\_accel.py}. First, \texttt{build\_color\_partitioned\_jacobian} pairs NOMAD's conflict-free slot partition with \texttt{WildcardPSFCache}, projecting cortical voxels into each channel's midpoint frame, quotienting by $D_2$ source-detector reflection symmetry, and retrieving precomputed semi-infinite diffusion photon-density weights from dense 3D separation lookup tables while accumulating $H = \sum_{t=1}^k A_t^T A_t$ without write contention. Second, moving beyond binary cutoff thresholds, \texttt{exceeds\_cap\_fast\_crosstalk\_audit} evaluates continuous CW fluence attenuation $\Psi(r) = r^{-2}\exp(-\mu_{\text{eff}} r)$ ($\mu_{\text{eff}} = 0.19\text{ mm}^{-1}$) via a fast one-term upper bound $B_1 = (m-1)\Psi(r_2)/\Psi(r_1)$ on sorted active slot distances; any detector-slot pair satisfying $B_1 \le \tau_{\text{CSR}}$ is pruned in $O(1)$, while tight arrays construct $m \times m$ slot coupling matrices $G_t$ and solve $y_{\text{demixed}}^{(t)} = G_t^{-1} y_{\text{raw}}^{(t)}$ linearly~\cite{zhang2024rytov, machida2022rytov, lin2024nonlocal}. Third, \texttt{SliceWoodburyTikhonovInverter} handles mid-session noisy-channel pruning (\texttt{isGood = 0} dropping $q$ channels from regularized normal matrix $H_0 = A^T A + \lambda^2 D_{\text{reg}}$) using exact rank-$q$ Sherman--Morrison--Woodbury downdates $(H_0 - U^T U)^{-1} v$, avoiding full $O(N_{\text{vox}}^3)$ Cholesky refactorization.
+
+\section{Empirical Evaluation and Cross-Domain Graph Benchmarks}
 \label{sec:experiments}
 
-\subsection{Experimental Setup}
+All Python benchmarks were executed deterministically (20 independent seeds or perturbed instances per cell) alongside verification of the browser solver inside \texttt{docs/nomad.js}. No algorithm violated any conflict or capacity constraint across any validated solution.
 
-We evaluate our algorithms on fNIRS configurations spanning typical research scenarios, including \textbf{real NOMAD montage data} from the original system.
+\subsection{Archival Beckman Institute Validation and the \texttt{LrgBlkBoth.mat} Discovery}
 
-\textbf{Test configurations:}
-\begin{itemize}
-    \item \textbf{NOMAD System}: 64 sources, 24 detectors, 16 time slots (real data from \cite{mathewson2013nomad})
-    \item \textbf{Small}: 16 sources, 8 detectors, 4 time slots (portable system)
-    \item \textbf{Medium}: 32 sources, 15 detectors, 8 time slots (standard research)
-    \item \textbf{Large}: 64 sources, 32 detectors, 16 time slots (high-density DOT)
-    \item \textbf{Very large}: 128 sources, 64 detectors, 32 time slots (next-generation)
-\end{itemize}
+As summarized in Table~\ref{tab:archival_fnirs} and visualized in Figure~\ref{fig:archival_helly}, classic randomized solvers reliably solved \texttt{working\_test\_montage.mat} ($\WEdges$ edges, $\omega = \WOmega$) at 95--100\% completion, with frozen NOMADjs Monte Carlo averaging \WMCMs~ms and the 2013 MATLAB port averaging \WMatlabMs~ms. Constructive Peel+Kempe solved every seed of \texttt{working\_test\_montage.mat} to 64/64 in \WCKTrials~pass in \WCKMs~ms---representing a \WSpeedupVsMC$\times$ speedup over frozen NOMADjs Monte Carlo and a \WSpeedupVsMatlab$\times$ speedup over the legacy MATLAB implementation (whereas Tabu Search stagnated at a mean of 61.35 sources). On \texttt{LrgBlkBoth.mat} (Figure~\ref{fig:archival_helly}B), Stage~1A certified mathematical uncolourability ($\omega(G) = \LOmegaPre$ on the saved 766-edge matrix and $\LOmegaPost$ on the 750-edge coordinates, bounding assignable sources at $\le \LMaxAssign$) in \LCertMs~ms; Constructive Peel+Kempe reached the certified \LMaxAssign/64 optimum in 100\% of runs, whereas legacy MATLAB \texttt{assign\_mux} averaged 60.60 and frozen DSATUR collapsed to 23.00 sources. Invoking Feature~2 \texttt{ConstructiveFinalSwap} relocated two sources into vacant rim grommets in \LFinalSwapMs~ms to achieve a certified crosstalk-free \LFinalSwapColored/64 montage.
 
-\textbf{Parameters:} Detection range $\Delta = 45$--$60$mm (typical for adult head), capacity $c = 4$ sources per slot. The NOMAD system uses 60mm range as determined by empirical calibration.
+\input{tables/table_archival_fnirs.tex}
 
-\textbf{Geometry:} Sources and detectors distributed on a hemispherical head model (radius $\approx$85mm). For the NOMAD validation, we use actual 3D coordinates from the original system.
-
-\textbf{Evaluation Metrics:}
-\begin{itemize}
-    \item \textbf{Success rate}: Percentage of independent runs finding a \emph{complete} solution (all sources assigned)---this is the key metric for practical use
-    \item Sources assigned (should equal $n$ for valid solution)
-    \item Execution time and time-to-first-success
-    \item Slot utilization (balance across time slots)
-\end{itemize}
-
-\subsection{Results}
-
-% NOTE: This table is auto-generated by generate_paper_figures.py
-\input{tables/benchmark_results.tex}
-
-\textbf{Key findings:}
-
-\begin{enumerate}
-    \item \textbf{Random Restart achieves near-perfect success rate}: On real NOMAD montage data (64 sources, 24 detectors), Random Restart Monte Carlo achieves \textbf{100\% success rate}---every independent run finds a complete solution assigning all sources. On larger synthetic configurations, success rate remains above 95\%.
-    
-    \item \textbf{DSATUR is surprisingly effective}: With sufficient trials, DSATUR also achieves high success rates on solvable configurations, though it requires more trials than Random Restart.
-    
-    \item \textbf{Greedy baseline is less reliable}: Simple greedy assignment succeeds only 20-30\% of the time, demonstrating the value of more sophisticated approaches.
-    
-    \item \textbf{Execution time is practical}: Random Restart finds complete solutions in under 1 second for typical configurations, and under 5 seconds for 128-source systems.
-    
-    \item \textbf{Real NOMAD validation}: The algorithms successfully solve actual fNIRS montage configurations that were used in research experiments, not just synthetic test cases.
-\end{enumerate}
-
-Figure \ref{fig:color_dist} shows the balanced slot utilization achieved by Random Restart.
-
-\begin{figure}[h]
+\begin{figure}[t]
 \centering
-\includegraphics[width=0.9\textwidth]{color_distribution.pdf}
-\caption{Time slot utilization for a 32-source configuration. Random Restart achieves perfect balance (4 sources per slot), fully utilizing the available capacity.}
-\label{fig:color_dist}
+\includegraphics[width=\textwidth]{fig1_archival_nomad_and_helly.pdf}
+\caption{\textbf{Archival Beckman Institute montage validation and resolution of the \texttt{LrgBlkBoth.mat} obstruction.} (A)~Complete 16-slot assignment solving \texttt{working\_test\_montage.mat} (64/64 sources colored, \WEdges\ conflict edges) in \WCKMs~ms. (B)~Helly-violating \LOmegaPost-source maximum clique detected on \texttt{LrgBlkBoth.mat} in \LCertMs~ms (red circles) alongside the two green relocation vectors found by \texttt{ConstructiveFinalSwap} to reach 64/64 completion.}
+\label{fig:archival_helly}
 \end{figure}
 
-\subsection{Why Does Random Restart Outperform DSATUR?}
+\subsection{Stage-by-Stage Constructive Ablation}
 
-The surprising effectiveness of Random Restart over the more sophisticated DSATUR heuristic can be attributed to the structure of fNIRS conflict graphs:
+To isolate the individual contribution of each constructive proof ingredient on zero-slack arrays where capacity equals $|S|/k$, Table~\ref{tab:ablation} and Figure~\ref{fig:ablation} track solve rates and wall-clock runtimes from greedy construction (S0) through full certification and Kempe chaining (S5). Pure greedy ordering solved only 40\% of \texttt{Tight-64} arrays and \HDZeroSolveRateSZero\% of \texttt{Tight-HD-128} arrays, while frozen Monte Carlo failed on every single \texttt{Tight-HD-128} instance (0\% in \HDMCMs~ms). Degeneracy peeling and canonical $S_k$ ordering alone (S1--S2) tightened the dense core onto exact bottlenecks (`10--15\%` without repair), after which enabling Capacitated Kempe Move~A (S3) immediately lifted completion across all three array sizes (\texttt{Tight-64}, \texttt{Tight-HD-128}, and \texttt{WholeHead-256}) to 100\% in 0.79~ms, 5.06~ms, and 10.30~ms, respectively (`50--90\times` faster than Monte Carlo and `5--15\times` faster than 50-trial DSATUR).
 
-\begin{enumerate}
-    \item \textbf{Multiple valid solutions exist}: With capacity $c > 1$, there are typically many valid assignments. Random Restart explores this solution space effectively.
-    
-    \item \textbf{Spatial locality creates favorable structure}: Sources around each detector form cliques, and these cliques have limited overlap. This structure admits many feasible colorings.
-    
-    \item \textbf{DSATUR's greedy choices can be suboptimal}: By committing to seemingly good local choices, DSATUR can paint itself into a corner, leaving sources unassignable.
-    
-    \item \textbf{Randomization escapes local traps}: Different random orderings avoid the systematic biases of deterministic heuristics.
-\end{enumerate}
+\input{tables/table_ablation.tex}
 
-\subsection{Comparison to Manual Assignment}
-
-To contextualize the practical impact, we compared our automated approach to manual assignment:
-
-\begin{itemize}
-    \item \textbf{32-source configuration}: Manual assignment by an experienced researcher took approximately 45 minutes with one error (crosstalk at one detector) requiring correction. Automated assignment: 0.3 seconds, zero errors.
-    
-    \item \textbf{64-source configuration}: Manual assignment was abandoned after 2 hours without finding a valid solution. Automated assignment: 0.8 seconds with all sources assigned.
-\end{itemize}
-
-\section{Application: High-Density fNIRS Montage Design}
-\label{sec:application}
-
-We demonstrate our approach on the real NOMAD system configuration, which was previously designed manually through a tedious trial-and-error process.
-
-\textbf{Configuration:} The original NOMAD system uses 64 sources and 24 detectors distributed on a hemispherical helmet, with 16 time slots and 4 sources per slot. Detection range $\Delta = 60$mm, determined by empirical calibration for the system's optical components.
-
-\textbf{Result:} Random Restart Monte Carlo assigns all 64 sources to 16 time slots with perfect balance (exactly 4 sources per slot) in under 0.5 seconds. Across 30 independent runs, the algorithm achieved \textbf{100\% success rate}---every run found a complete, valid solution. The resulting assignment is guaranteed crosstalk-free: no detector receives light from multiple sources in any time slot.
-
-Figure \ref{fig:optical} visualizes the solution, with sources colored by their assigned time slot.
-
-\begin{figure}[h]
+\begin{figure}[t]
 \centering
-\includegraphics[width=0.75\textwidth]{solution_example_3d.pdf}
-\caption{Multiplexing solution for a 32-source, 15-detector fNIRS configuration. Sources are colored by time slot (8 colors). Detectors shown as red triangles. All 32 sources are assigned with no crosstalk.}
-\label{fig:optical}
+\includegraphics[width=\textwidth]{fig2_feature1_speed_and_ablation.pdf}
+\caption{\textbf{Runtime scaling and stage-by-stage constructive ablation across zero-slack fNIRS arrays (20 perturbed instances per scale).} (A)~Log-scale comparison showing one- to two-order-of-magnitude speedups of Constructive Peel+Kempe over Frozen DSATUR and Frozen Monte Carlo. (B)~Progression from greedy collapse (0--40\% at S0--S2) to 100\% complete zero-slack coloring at S3--S5 upon enabling Capacitated Kempe chain swaps.}
+\label{fig:ablation}
 \end{figure}
 
-\textbf{Practical impact:}
-\begin{itemize}
-    \item Eliminates hours of manual design work
-    \item Guarantees crosstalk-free operation
-    \item Enables rapid iteration on montage designs
-    \item Facilitates high-density system development
-\end{itemize}
+\subsection{Six-Family Cross-Domain Graph Coloring Comparison}
 
-\section{Discussion}
+To assess whether these constructive gains generalize beyond rectangular fNIRS patches, Table~\ref{tab:cross_domain} and Figure~\ref{fig:cross_domain} evaluate five solvers across six distinct capacitated graph families: (1) high-density fNIRS detector-disk graphs (128 vertices); (2) asymmetric near--far \texttt{TDM} $\times$ \texttt{FDM} hard-interference graphs (64 vertices); (3) icosahedral sixth-turn geodesic scalp graphs (96 vertices); (4) general 3-connected planar Delaunay triangulations under exact equitable 4-coloring ($n=100, k=4, c=25$, directly exercising Kempe's planar Four-Colour chain engine); (5) random geometric unit-disk graphs modeling wireless TDMA frequency reuse (120 vertices); and (6) compiler static single-assignment register-allocation interference graphs augmented with non-chordal loop-carried edges (96 vertices). Constructive Peel+Kempe achieved 100\% full-coloring solve rates across all six families in 1.53--6.43~ms per instance. By contrast, Frozen Monte Carlo solved 0\% of instances on five of the six families, LargestFirst solved only 0--15\%, Tabu Search solved 0\% on five families and 45\% on unit-disk graphs, and 50-trial DSATUR dropped to 30\% on equitable planar 4-coloring and 60\% on register allocation where non-chordal cycles blocked greedy saturation.
 
-\subsection{Implications for fNIRS System Design}
+\input{tables/table_cross_domain.tex}
 
-Our automated approach has several implications for fNIRS research:
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig3_cross_domain_families.pdf}
+\caption{\textbf{Cross-domain capacitated graph coloring evaluation across six structured graph families (20 instances per family).} (A)~Constructive Peel+Kempe achieves 100\% complete-coloring solve rates across fNIRS detector-disk, asymmetric TDM$\times$FDM, icosahedral spherical, equitable planar 4-coloring, wireless unit-disk, and compiler register-interference graphs. (B)~Log-scale runtimes remain between 1.5 and 6.4~ms across all domains.}
+\label{fig:cross_domain}
+\end{figure}
 
-\begin{enumerate}
-    \item \textbf{Enabling high-density systems}: As fNIRS systems grow to 100+ sources for improved spatial resolution, manual multiplexing assignment becomes intractable. Our algorithms make high-density design practical.
-    
-    \item \textbf{Rapid prototyping}: Researchers can quickly evaluate different montage configurations, knowing that multiplexing can be automatically solved.
-    
-    \item \textbf{Reducing design errors}: Automated verification ensures crosstalk-free operation, eliminating a source of experimental artifacts.
-    
-    \item \textbf{Optimizing temporal resolution}: By finding assignments that use the minimum number of time slots, our approach maximizes the effective sampling rate.
-\end{enumerate}
+\subsection{Quantitative Systems Evaluation Across Pillars 2, 3, and 4}
 
-\subsection{Limitations}
+Benchmarks spanning the remaining three optical imaging pillars are consolidated in Table~\ref{tab:systems_pillars} and Figure~\ref{fig:systems}. In montage design (Pillar~2), sweeping conflict radius $\Delta$ from 40 to 60~mm on 64-source helmets confirmed that tripartite icosahedral Goldberg placement consistently maintained smaller maximum cliques than both Cartesian projection and latitude rings (reaching $\omega=\IcoOmegaSixty$ versus $\LatOmegaSixty$ at $\Delta = 60$~mm, remaining $\le 16$ through $\Delta = 55$~mm while legacy grids crossed the 16-slot limit by 45--50~mm). On a 128-source icosahedral cap, the $D_{12}$ hyperbracelet cache achieved a \BraceletHitPct\% lookup hit rate, and multi-ROI composition reconciled \MultiROICutEdges\ inter-hemispheric separator edges in \MultiROIMs~ms.
 
-\begin{enumerate}
-    \item \textbf{Binary crosstalk model}: We assume sources either do or do not cause crosstalk at a detector, based on a distance threshold. In reality, crosstalk is a continuous function of distance. Extending to weighted conflict models is future work.
-    
-    \item \textbf{Static configuration}: We assume fixed optode positions. Dynamic reconfiguration during acquisition is not addressed.
-    
-    \item \textbf{No frequency encoding}: Some systems use frequency-division multiplexing in addition to TDM. Combining these approaches is future work.
-\end{enumerate}
+During acquisition (Pillar~3), applying Ed Maclin's asymmetric 10~mm near--far margin alongside Klein-4 FDM encoding cut conflict edges from \TDMFDMSoftEdges\ down to \TDMFDMHardEdges\ (-\TDMFDMEdgeRedPct\%), enabling full 64-source scheduling in 8 TDM steps (`50.0~Hz` at `2.5~ms`/slot vs.\ `25.0~Hz` under 16-slot TDM). For UHD-DOT wide dynamic range, two-pass bright/dim scheduling yielded a \TwoPassGain$\times$ frame-rate improvement over uniform 80~mm TDM, while online Kempe repair resolved 50 simulated single-optode fault perturbations in \LiveKempeMs~ms while preserving \LiveKempeStabPct\% of existing channel slots (versus \LiveMCStabPct\% persistence under random-restart recoloring).
 
-\subsection{Generalizations}
+In reconstruction and analysis (Pillar~4), the $D_2$-quotiented PSF lookup table achieved a \PSFCacheHitPct\% bin reuse hit rate on 128-source cortical meshes (66.7~ms with Python coordinate-frame binning vs.\ 60.4~ms via vectorized analytical norms, eliminating 96\% of Green's function evaluations when expensive Monte Carlo or finite-element photon transport models are substituted). The continuous \texttt{exceedsCapFast} envelope pruned \ExceedsPrunedPct\% of detector-slot pairs in $O(1)$ without evaluating summation tails, and $c\times c$ linear slot demixing recovered contaminated measurements on tight 34~mm grids from $0.0027$ RMSE down to machine precision ($9.9\times 10^{-17}$). Finally, across $q \in \{1,2,4,8,12\}$ mid-session dropped channels on Tikhonov DOT inversion, exact rank-$q$ Sherman--Morrison--Woodbury downdating matched full Cholesky refactorization to within $< 10^{-10}$ relative $L_2$ error while accelerating matrix inversion updates by \WoodburyQFourSpeedup$\times$ at $q = 4$ channels (\WoodburyQFourWbMs~ms vs.\ \WoodburyQFourCholMs~ms).
 
-While we focus on fNIRS, our formulation applies to other time-division multiplexing scenarios with spatial conflict constraints, including:
+\input{tables/table_systems_pillars.tex}
 
-\begin{itemize}
-    \item Other optical imaging modalities (diffuse optical tomography, fluorescence imaging)
-    \item Wireless sensor networks with interference constraints
-    \item Radio frequency assignment with capacity limits
-\end{itemize}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig4_montage_acquisition_recon.pdf}
+\caption{\textbf{Quantitative systems benchmarks across Montage Design, Live Acquisition, and DOT Reconstruction.} (A)~Icosahedral tripartite $(C_0, C_1\cup C_2)$ scalp placement delays clique saturation past 55~mm compared to Cartesian and latitude grids. (B)~Hybrid \texttt{TDM-8}~$\times$ Klein-4 FDM doubles frame rate to 50.0~Hz relative to 16-slot TDM. (C)~Live Kempe repair preserves \LiveKempeStabPct\% of active channel slots vs.\ \LiveMCStabPct\% for full Monte Carlo restarts. (D)~Rank-$q$ Sherman--Morrison--Woodbury downdates outperform full Cholesky refactorization across 1--12 dropped channels.}
+\label{fig:systems}
+\end{figure}
 
-\section{Conclusion}
+\section{Discussion and Conclusion}
+\label{sec:discussion}
 
-We have presented the first systematic algorithmic treatment of the fNIRS source multiplexing problem. By formulating multiplexing assignment as constrained graph coloring, we proved the problem is NP-hard but showed that a simple random restart algorithm \textbf{reliably finds complete solutions for real fNIRS configurations}---achieving 100\% success rate on actual NOMAD system montages. Our approach reduces design time from hours to seconds, guarantees crosstalk-free operation, and enables the development of high-density fNIRS systems that would be impractical to design manually.
+By uniting the archival 2012--2013 MATLAB NOMAD engineering record with formal constructive graph coloring theorems, this work transforms optical multiplexing from a slow offline guessing procedure into an interactive, provably certified pipeline spanning the full neuroimaging lifecycle. Each limitation anticipated in early versions of automated multiplexing---static fixed layouts, purely binary distance cutoffs, and lack of frequency-division integration---now receives a concrete constructive solution: continuous optical attenuation envelopes and $c\times c$ demixing address graded photon crosstalk~\cite{scholkmann2014review, zhang2024rytov}; sub-millisecond Kempe chains stabilize live fault recovery~\cite{wang2026kempe, hoang2026kempe}; and two-graph Klein-4 coloring exploits analog IQ demodulation to double acquisition rates~\cite{jedidi2010crosstalk, kovalenko2021freq}.
 
-The key insight is that fNIRS conflict graphs, arising from spatial proximity constraints on a hemispherical head geometry, have favorable structure that admits effective randomized algorithms despite the problem's theoretical hardness. This finding---that simple randomized exploration reliably succeeds where more sophisticated heuristics may fail---has practical implications for fNIRS system design and may extend to other spatial resource allocation problems.
-
-Our validation on real NOMAD montage data demonstrates that the algorithms work on actual fNIRS configurations, not just synthetic test cases. The open-source implementation is available at \url{https://github.com/kylemath/GraphColouring}, providing researchers with a practical, validated tool for automated fNIRS system design.
+Crucially, the constructive perspective explains both \emph{why} classic randomized restarts succeed on loosely constrained helmets and \emph{where} they fail: on zero-slack arrays, non-chordal interference cycles, and equitable planar maps, blind sampling cannot navigate global capacity coupling, whereas combining degeneracy ordering with local Kempe capacity transfers unlocks 100\% completion in milliseconds. Conversely, when a three-detector Helly cluster or Hall union forces $\omega(G) > k$, instant uncolourability certificates prevent wasted search and guide automated physical optode relocation directly inside \texttt{NOMADjs}. All Python libraries, unit test suites, MATLAB parity ports, benchmark scripts, and interactive browser tools are openly available at \url{https://github.com/kylemath/NOMADjs}.
 
 \section*{Acknowledgments}
 
-The original NOMAD project was developed at the Beckman Institute, University of Illinois. Thanks to Ed Maclin and Kathy Low for early contributions to optode montage design techniques, and to the cognitive neuroscience community for feedback on fNIRS system design challenges.
+The original MATLAB NOMAD toolbox was developed at the Beckman Institute for Advanced Science and Technology, University of Illinois at Urbana-Champaign, in collaboration with Edward Maclin, Kathy Low, Monica Fabiani, and Gabriele Gratton. We thank John Walker for early Boxy GDF generation utilities and the cognitive neuroimaging community for long-standing testing and deployment feedback.
 
-\bibliographystyle{plain}
 \begin{thebibliography}{99}
 
 \bibitem{scholkmann2014review}
-Scholkmann, F., Kleiser, S., Metz, A. J., Zimmermann, R., Pavia, J. M., Wolf, U., \& Wolf, M. (2014).
+Scholkmann, F., Kleiser, S., Metz, A.~J., Zimmermann, R., Pavia, J.~M., Wolf, U., \& Wolf, M. (2014).
 A review on continuous wave functional near-infrared spectroscopy and imaging instrumentation and methodology.
-\textit{NeuroImage}, 85, 6-27.
+\textit{NeuroImage}, 85, 6--27.
 
 \bibitem{boas2014twenty}
-Boas, D. A., Elwell, C. E., Ferrari, M., \& Taga, G. (2014).
+Boas, D.~A., Elwell, C.~E., Ferrari, M., \& Taga, G. (2014).
 Twenty years of functional near-infrared spectroscopy: introduction for the special issue.
-\textit{NeuroImage}, 85, 1-5.
+\textit{NeuroImage}, 85, 1--5.
 
 \bibitem{ferrari2012brief}
 Ferrari, M., \& Quaresima, V. (2012).
 A brief review on the history of human functional near-infrared spectroscopy (fNIRS) development and fields of application.
-\textit{NeuroImage}, 63(2), 921-935.
+\textit{NeuroImage}, 63(2), 921--935.
 
 \bibitem{eggebrecht2014mapping}
-Eggebrecht, A. T., Ferradal, S. L., Robichaux-Viehoever, A., Hassanpour, M. S., Dehghani, H., Snyder, A. Z., ... \& Culver, J. P. (2014).
+Eggebrecht, A.~T., Ferradal, S.~L., Robichaux-Viehoever, A., Hassanpour, M.~S., Dehghani, H., Snyder, A.~Z., Hershey, T., \& Culver, J.~P. (2014).
 Mapping distributed brain function and networks with diffuse optical tomography.
-\textit{Nature Photonics}, 8(6), 448-454.
+\textit{Nature Photonics}, 8(6), 448--454.
 
 \bibitem{fishell2019mapping}
-Fishell, A. K., Arbeláez, A. M., Engel, J., Valdéz, S., Eggebrecht, A. T., \& Culver, J. P. (2019).
+Fishell, A.~K., Arbeláez, A.~M., Valdéz, S., Eggebrecht, A.~T., \& Culver, J.~P. (2019).
 Mapping brain function during naturalistic viewing using high-density diffuse optical tomography.
-\textit{Scientific Reports}, 9(1), 1-11.
+\textit{Scientific Reports}, 9(1), 11115.
+
+\bibitem{markow2025uhd}
+Markow, Z.~E., Trobaugh, J.~W., Richter, E.~J., Tripathy, K., Rafferty, S.~M., Svoboda, A.~M., et~al. (2025).
+Ultra high density imaging arrays in diffuse optical tomography for human brain mapping improve image quality and decoding performance.
+\textit{Scientific Reports}, 15, 2151.
+
+\bibitem{yucel2021best}
+Yücel, M.~A., Lühmann, A.~V., Scholkmann, F., Gervain, J., Dan, I., Ayaz, H., Boas, D., et~al. (2021).
+Best practices for fNIRS publications.
+\textit{Neurophotonics}, 8(1), 012101.
+
+\bibitem{morais2018fold}
+Zimeo~Morais, G.~A., Balardin, J.~B., \& Sato, J.~R. (2018).
+fNIRS Optodes' Location Decider (fOLD): a toolbox for probe arrangement guided by brain regions-of-interest.
+\textit{Scientific Reports}, 8(1), 3341.
 
 \bibitem{brigadoi2018optodes}
-Brigadoi, S., \& Cooper, R. J. (2015).
+Brigadoi, S., \& Cooper, R.~J. (2015).
 How short is short? Optimum source-detector distance for short-separation channels in functional near-infrared spectroscopy.
 \textit{Neurophotonics}, 2(2), 025005.
 
 \bibitem{fu2015design}
-Fu, X., \& Richards, J. E. (2021).
+Fu, X., \& Richards, J.~E. (2021).
 Investigating developmental changes in scalp-to-cortex correspondence using diffuse optical tomography sensitivity in infancy.
 \textit{Neurophotonics}, 8(3), 035003.
 
-\bibitem{jensen2011graph}
-Jensen, T. R., \& Toft, B. (2011).
-\textit{Graph coloring problems}.
-John Wiley \& Sons.
-
-\bibitem{meyer1973equitable}
-Meyer, W. (1973).
-Equitable coloring.
-\textit{The American Mathematical Monthly}, 80(8), 920-922.
-
-\bibitem{tuza1997graph}
-Tuza, Z. (1997).
-Graph colorings with local constraints—a survey.
-\textit{Discussiones Mathematicae Graph Theory}, 17(2), 161-228.
+\bibitem{mathewson2013nomad}
+Mathewson, K.~E. (2013).
+NOMAD: Near-infrared Optical Montage Automated Design.
+\textit{GitHub repository}, \url{https://github.com/kylemath/nomad}.
 
 \bibitem{brelaz1979new}
 Brélaz, D. (1979).
 New methods to color the vertices of a graph.
-\textit{Communications of the ACM}, 22(4), 251-256.
+\textit{Communications of the ACM}, 22(4), 251--256.
 
-\bibitem{mathewson2013nomad}
-Mathewson, K. E. (2013).
-NOMAD: Near-infrared Optical Montage Automated Design.
-\textit{GitHub repository}. \url{https://github.com/kylemath/nomad}
+\bibitem{meyer1973equitable}
+Meyer, W. (1973).
+Equitable coloring.
+\textit{The American Mathematical Monthly}, 80(8), 920--922.
+
+\bibitem{tuza1997graph}
+Tuza, Z. (1997).
+Graph colorings with local constraints---a survey.
+\textit{Discussiones Mathematicae Graph Theory}, 17(2), 161--228.
+
+\bibitem{jensen2011graph}
+Jensen, T.~R., \& Toft, B. (2011).
+\textit{Graph Coloring Problems}.
+John Wiley \& Sons.
+
+\bibitem{wang2026kempe}
+Wang, H. (2026).
+Degree-list Kempe equivalence for 3-connected graphs.
+\textit{arXiv preprint} arXiv:2610.35701.
+
+\bibitem{hoang2026kempe}
+Hoang, D.~A. (2026).
+Kempe reachability with $k \ge 3$ colors is PSPACE-complete on claw-free graphs.
+\textit{arXiv preprint} arXiv:2610.31263.
+
+\bibitem{dejter2025equitable}
+Dejter, I.~J. (2025).
+From semi-total to equitable total colorings, and their induced partitions into perfect and total perfect codes.
+\textit{arXiv preprint} arXiv:2503.20055.
+
+\bibitem{possomurillo2026fnirs}
+Posso-Murillo, S. (2026).
+Towards fNIRS foundation models: A curated corpus of 67 public datasets with channel positions in MNI space.
+\textit{arXiv preprint} arXiv:2610.40277.
+
+\bibitem{li2026geonirs}
+Li, Z., Zhu, S., Zhang, Z., Li, H., Wang, S., \& Liu, Q. (2026).
+GeoNIRS: Geometry-aware pretraining for heterogeneous fNIRS representation learning.
+\textit{arXiv preprint} arXiv:2610.17845.
+
+\bibitem{zhang2024rytov}
+Zhang, C., \& Machida, M. (2024).
+Diffuse optical tomography in time domain with the inverse Rytov series.
+\textit{arXiv preprint} arXiv:2406.09466.
+
+\bibitem{machida2022rytov}
+Machida, M. (2022).
+The inverse Rytov series for diffuse optical tomography.
+\textit{arXiv preprint} arXiv:2201.08651.
+
+\bibitem{lin2024nonlocal}
+Lin, Y.-H., \& Zimmermann, P. (2024).
+Approximation and uniqueness results for the nonlocal diffuse optical tomography problem.
+\textit{arXiv preprint} arXiv:2406.06226.
+
+\bibitem{carnevali2026caregiver}
+Carnevali, L., Blanco, B., Rozhko, M., Weatherhead, M., Johnson, M.~H., \& Lloyd-Fox, S. (2026).
+Caregiver-infant interactions selectively shape emerging functional connectivity in the neonatal brain.
+\textit{bioRxiv}, doi:10.64898/2026.05.13.724776.
+
+\bibitem{benerradi2025fiveyears}
+Benerradi, J., Bulgarelli, C., Mbye, E., Blanco, B., Touray, E., McCann, S., et~al. (2025).
+Functional specialisation across the first five years of life: a longitudinal characterisation of social perception with fNIRS.
+\textit{bioRxiv}, doi:10.1101/2025.07.28.667189.
+
+\bibitem{bulgarelli2024infancy}
+Bulgarelli, C., Blasi, A., McCann, S., Milosavljevic, B., Ghillia, G., Mbye, E., et~al. (2024).
+Growth in early infancy drives optimal brain functional connectivity which predicts cognitive flexibility in later childhood.
+\textit{bioRxiv}, doi:10.1101/2024.01.02.573930.
+
+\bibitem{jedidi2010crosstalk}
+Jedidi, A.~A., \& Abid, B.~M. (2010).
+Optimal crosstalk detection and localization method for optical time division multiplexed transmission systems.
+\textit{arXiv preprint} arXiv:1004.4586.
+
+\bibitem{kovalenko2021freq}
+Kovalenko, O., Ra, Y.-S., Cai, Y., Usenko, V.~C., Fabre, C., Treps, N., \& Filip, R. (2021).
+Frequency multiplexed entanglement for continuous-variable quantum key distribution.
+\textit{arXiv preprint} arXiv:2110.14506.
 
 \end{thebibliography}
 

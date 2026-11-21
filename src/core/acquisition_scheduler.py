@@ -145,12 +145,13 @@ def build_tdm_fdm_interference_graphs(
 
     hard_problem = ConstrainedGraphColoringProblem(
         nodes=problem.nodes,
-        detectors=problem.detectors,
+        detectors=[],
         n_colors=problem.n_colors,
         capacity=problem.capacity,
         max_distance=coh_dist,
         distance_func=problem.distance_func,
     )
+    hard_problem.distance_matrix = problem.distance_matrix.copy()
     hard_problem.graph = g_hard
     return hard_problem, g_hard, g_soft
 

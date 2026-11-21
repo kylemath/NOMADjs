@@ -1,11 +1,11 @@
 {
   "id": "NOMADjs",
   "title": "NOMADjs",
-  "oneLiner": "NOMADjs - Optical Imaging optode assigning app",
+  "oneLiner": "NOMADjs - Constructive Graph Coloring & Optical Imaging Montage Designer",
   "demoUrl": "https://kylemath.github.io/NOMADjs/",
   "screenshot": "https://raw.githubusercontent.com/kylemath/NOMADjs/main/screenshot.png",
   "kind": "project",
-  "categories": ["optical imaging", "webapp", "optodes"],
-  "tags": ["montage", "fnirs", "eros"],
+  "categories": ["optical-imaging", "fnirs", "graph-coloring", "montage", "webapp"],
+  "tags": ["optical-imaging", "fnirs", "graph-coloring", "montage", "webapp"],
   "status": "published"
 }

@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering
+\caption{\textbf{Quantitative systems benchmarks across Montage Design (Pillar~2), Live Acquisition (Pillar~3), and Reconstruction Acceleration (Pillar~4).}}
+\label{tab:systems_pillars}
+\small
+\begin{tabular}{lll}
+\toprule
+Pillar / Module & Metric & Measured Result \\
+\midrule
+Pillar 2: Icosahedral Goldberg ($\Delta=60$~mm) & Peak clique $\omega(G)$ vs.\ Latitude grid & $\IcoOmegaSixty$ vs.\ $\LatOmegaSixty$ \\
+Pillar 2: $D_{12}$ Hyperbracelet Cache (128S, 48D) & Canonical neighborhood cache hit rate & $\BraceletHitPct\%$ \\
+Pillar 2: Multi-ROI Cut-and-Meet (64S, 24D) & Separator edges reconciled & $\MultiROICutEdges$ edges in $\MultiROIMs$~ms \\
+\midrule
+Pillar 3: Hybrid \texttt{TDM-8} $\times$ \texttt{Color4} FDM & Hard-vs.-soft edge reduction & $\TDMFDMSoftEdges \to \TDMFDMHardEdges$ ($-\TDMFDMEdgeRedPct\%$) \\
+Pillar 3: Hybrid \texttt{TDM-8} $\times$ \texttt{Color4} FDM & Effective frame rate gain (2.5~ms/slot) & $25.0\text{ Hz} \to 50.0\text{ Hz}$ ($2.0\times$) \\
+Pillar 3: Two-Pass Bright/Dim UHD-DOT & Frame rate ratio vs.\ uniform 80~mm pass & $\TwoPassGain\times$ faster sampling \\
+Pillar 3: Live \texttt{KempeReslot} (50 faults) & Repair time / Slot Hamming stability & $\LiveKempeMs$~ms / $\LiveKempeStabPct\%$ (vs.\ $\LiveMCStabPct\%$ MC) \\
+\midrule
+Pillar 4: \texttt{WildcardPSFCache} Jacobian (128S, 48D) & Hit rate / Assembly time (no-cache $\to$ cached) & $\PSFCacheHitPct\%$ / $\PSFNoCacheMs \to \PSFCachedMs$~ms \\
+Pillar 4: \texttt{exceedsCapFast} Crosstalk Audit & $O(1)$ envelope prune rate ($\tau=0.01$) & $\ExceedsPrunedPct\%$ of $(d, t)$ checks \\
+Pillar 4: $c\times c$ Per-Slot Crosstalk Demixing & Stress-array RMSE ($34$~mm) pre $\to$ post & $0.0027 \to 9.9e-17$ \\
+Pillar 4: \texttt{SliceWoodbury} ($q=4$ dropped ch.) & Tikhonov update time vs.\ Cholesky refactor & $\WoodburyQFourWbMs$~ms vs.\ $\WoodburyQFourCholMs$~ms ($\WoodburyQFourSpeedup\times$) \\
+\bottomrule
+\end{tabular}
+\end{table}

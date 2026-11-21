@@ -28,12 +28,13 @@ const AppState = {
         minDistance: 15,
         nTimeSlots: 8,
         capacity: 4,
-        algorithm: 'monte-carlo',
+        algorithm: 'constructive-kempe',
         nTrials: 1000
     },
     
     // Solution
     coloring: {},         // {sourceId: timeSlot}
+    fdmBanks: {},         // {sourceId: Klein-4 frequency bank 0..3}
     conflictGraph: null,  // Adjacency list
     detectorSources: {},  // {detectorId: [sourceIds in range]}
     
@@ -478,6 +479,8 @@ const DOM = {
         this.nTimeslots = document.getElementById('n-timeslots');
         this.capacity = document.getElementById('capacity');
         this.algorithm = document.getElementById('algorithm');
+        this.assignAlgorithm = document.getElementById('assign-algorithm');
+        this.fdmMargin = document.getElementById('fdm-margin');
         this.nTrials = document.getElementById('n-trials');
         
         // Stats displays
@@ -1353,6 +1356,7 @@ function calculateVoxelSensitivity(pathData, channelId) {
  * @returns {Object} Sparse sensitivity matrix and metadata
  */
 function buildSensitivityMatrix() {
+    const t0 = performance.now();
     console.log('Building sensitivity matrix...');
     
     if (!VoxelGrid.voxels || VoxelGrid.voxels.length === 0) {
@@ -1370,6 +1374,11 @@ function buildSensitivityMatrix() {
         voxel.totalSensitivity = 0;
     }
     
+    // Wildcard distance-binned local profile cache keyed by quantized (sdDistBin, depthBin)
+    const psfCache = new Map();
+    let cacheHits = 0;
+    const voxelRadius = VoxelGrid.resolution ? VoxelGrid.resolution * 0.5 : 2.5;
+    
     // Sparse matrix storage: array of {channel, voxel, weight}
     const sparseEntries = [];
     const channelVoxelMaps = {};  // channelId -> {voxelId: weight}
@@ -1381,7 +1390,17 @@ function buildSensitivityMatrix() {
             continue;
         }
         
-        const voxelSens = calculateVoxelSensitivity(channel.photonPath, channel.id);
+        const cacheKey = `${Math.round((channel.distance || 30) * 2)}:${Math.round(voxelRadius * 10)}`;
+        let voxelSens;
+        if (psfCache.has(cacheKey) && channel.photonPath.symmetricCacheable) {
+            cacheHits++;
+            voxelSens = psfCache.get(cacheKey);
+        } else {
+            voxelSens = calculateVoxelSensitivity(channel.photonPath, channel.id);
+            if (channel.photonPath.symmetricCacheable) {
+                psfCache.set(cacheKey, voxelSens);
+            }
+        }
         channelVoxelMaps[channel.id] = voxelSens;
         
         // Add to sparse matrix
@@ -1399,18 +1418,22 @@ function buildSensitivityMatrix() {
         channelIndex++;
     }
     
+    const elapsedMs = performance.now() - t0;
+    VoxelGrid.psfCacheHits = cacheHits;
     const matrix = {
         sparse: sparseEntries,
         nChannels: AppState.channels.length,
         nVoxels: VoxelGrid.totalVoxels,
         nNonZero: sparseEntries.length,
         sparsity: 1 - (sparseEntries.length / (AppState.channels.length * VoxelGrid.totalVoxels)),
-        channelMaps: channelVoxelMaps
+        channelMaps: channelVoxelMaps,
+        psfCacheHits: cacheHits,
+        elapsedMs: elapsedMs
     };
     
     VoxelGrid.sensitivityMatrix = matrix;
     
-    console.log(`Sensitivity matrix built:`);
+    console.log(`Sensitivity matrix built (${elapsedMs.toFixed(1)} ms, PSF cache hits: ${cacheHits}):`);
     console.log(`  Channels: ${matrix.nChannels}`);
     console.log(`  Voxels: ${matrix.nVoxels}`);
     console.log(`  Non-zero entries: ${matrix.nNonZero}`);
@@ -4921,7 +4944,6 @@ function singleMonteCarloTrial(nColors, capacity) {
     
     return coloring;
 }
-
 async function dsaturAlgorithm(nTrials, progressCallback) {
     const nColors = parseInt(DOM.nTimeslots?.value) || 8;
     const capacity = parseInt(DOM.capacity?.value) || 4;
@@ -5031,7 +5053,6 @@ function singleDsaturTrial(nColors, capacity) {
     
     return coloring;
 }
-
 async function greedyAlgorithm(nTrials, progressCallback) {
     const nColors = parseInt(DOM.nTimeslots?.value) || 8;
     const capacity = parseInt(DOM.capacity?.value) || 4;
@@ -5104,6 +5125,440 @@ function singleGreedyTrial(nColors, capacity) {
 }
 
 // ============================================================
+// Constructive Peel + S_k + Capacitated Kempe Solver & Cert
+// ============================================================
+
+function checkUncolourabilityCertificateJS(nColors, capacity) {
+    const t0 = performance.now();
+    const sources = AppState.sources;
+    const n = sources.length;
+    const ids = sources.map(s => s.id);
+    const maxDist = parseFloat(DOM.maxDistance?.value) || 60;
+
+    // 1. Single-detector neighborhood overload
+    const offendingDetectors = [];
+    const detSets = [];
+    for (const det of AppState.detectors) {
+        const inRange = new Set();
+        for (const src of sources) {
+            if (distance3D(src, det) <= maxDist) {
+                inRange.add(src.id);
+            }
+        }
+        detSets.push({ id: det.id, label: det.label || `D${det.id}`, set: inRange });
+        if (inRange.size > nColors) {
+            offendingDetectors.push({ id: det.id, label: det.label || `D${det.id}`, count: inRange.size });
+        }
+    }
+
+    // 2. Degeneracy-ordered Bron-Kerbosch with Tomita pivoting (bounded calls)
+    const adj = {};
+    for (const id of ids) {
+        adj[id] = new Set(AppState.conflictGraph?.[id] || []);
+    }
+    let bestClique = [];
+    const overCliques = [];
+    let calls = 0;
+    const maxCalls = 1200;
+
+    function expand(R, P, X) {
+        calls++;
+        if (calls > maxCalls) return;
+        if (P.size === 0 && X.size === 0) {
+            if (R.length > bestClique.length) bestClique = [...R];
+            if (R.length > nColors) overCliques.push([...R]);
+            return;
+        }
+        if (R.length + P.size <= bestClique.length) return;
+
+        let pivot = null;
+        let pivotHit = -1;
+        for (const u of P) {
+            let hit = 0;
+            for (const w of P) if (adj[u].has(w)) hit++;
+            if (hit > pivotHit) { pivotHit = hit; pivot = u; }
+        }
+        for (const u of X) {
+            let hit = 0;
+            for (const w of P) if (adj[u].has(w)) hit++;
+            if (hit > pivotHit) { pivotHit = hit; pivot = u; }
+        }
+
+        const cands = [];
+        for (const v of P) {
+            if (pivot === null || !adj[pivot].has(v)) cands.push(v);
+        }
+        cands.sort((a, b) => adj[b].size - adj[a].size);
+
+        const pCopy = new Set(P);
+        const xCopy = new Set(X);
+        for (const v of cands) {
+            if (R.length + pCopy.size <= bestClique.length) break;
+            const nbrV = adj[v];
+            const nextP = new Set([...pCopy].filter(w => nbrV.has(w)));
+            const nextX = new Set([...xCopy].filter(w => nbrV.has(w)));
+            R.push(v);
+            expand(R, nextP, nextX);
+            R.pop();
+            pCopy.delete(v);
+            xCopy.add(v);
+        }
+    }
+
+    // Degeneracy ordering
+    const rem = new Set(ids);
+    const degMap = {};
+    for (const id of ids) degMap[id] = adj[id].size;
+    const degenOrder = [];
+    while (rem.size > 0) {
+        let minId = null;
+        let minDeg = Infinity;
+        for (const id of rem) {
+            if (degMap[id] < minDeg) { minDeg = degMap[id]; minId = id; }
+        }
+        degenOrder.push(minId);
+        rem.delete(minId);
+        for (const w of adj[minId]) {
+            if (rem.has(w)) degMap[w]--;
+        }
+    }
+
+    const pAvail = new Set(ids);
+    const xDone = new Set();
+    for (const v of degenOrder) {
+        const nextP = new Set([...pAvail].filter(w => adj[v].has(w)));
+        const nextX = new Set([...xDone].filter(w => adj[v].has(w)));
+        expand([v], nextP, nextX);
+        pAvail.delete(v);
+        xDone.add(v);
+    }
+
+    const omega = bestClique.length;
+    const globalDeficit = Math.max(0, n - nColors * capacity);
+    const cliqueDeficit = Math.max(0, omega - nColors);
+    const totalDeficit = Math.max(globalDeficit, cliqueDeficit);
+    const maxAssignable = n - totalDeficit;
+    const isHelly = omega > nColors && offendingDetectors.length === 0;
+
+    let reason = '';
+    if (offendingDetectors.length > 0) {
+        const worst = offendingDetectors.reduce((a, b) => (a.count >= b.count ? a : b));
+        reason = `Detector ${worst.label} covers ${worst.count} sources > k=${nColors}`;
+    } else if (isHelly) {
+        reason = `Helly multi-detector ${omega}-clique on [${bestClique.slice(0, 8).join(', ')}${omega > 8 ? '...' : ''}] > k=${nColors}`;
+    } else if (globalDeficit > 0) {
+        reason = `Capacity deficit: ${n} sources > k*c = ${nColors * capacity}`;
+    }
+
+    return {
+        isUncolourable: totalDeficit > 0 || omega > nColors || offendingDetectors.length > 0,
+        omegaMaxClique: omega,
+        maxCliqueIds: bestClique,
+        offendingDetectors,
+        isHellyClique: isHelly,
+        maxAssignableUpperBound: maxAssignable,
+        reason,
+        checkTimeMs: performance.now() - t0
+    };
+}
+
+function getKempeComponentJS(coloring, adj, seeds, alpha, beta) {
+    const comp = new Set(seeds);
+    const queue = [...seeds];
+    while (queue.length > 0) {
+        const curr = queue.pop();
+        for (const w of (adj[curr] || [])) {
+            if (!comp.has(w)) {
+                const cw = coloring[w];
+                if (cw === alpha || cw === beta) {
+                    comp.add(w);
+                    queue.push(w);
+                }
+            }
+        }
+    }
+    return comp;
+}
+
+function capacitatedKempeUnlockJS(u, coloring, usage, adj, nColors, capacity, activeK) {
+    const nbrs = [...(adj[u] || [])];
+    const nbrCols = new Set();
+    for (const w of nbrs) {
+        if (coloring[w] > 0) nbrCols.add(coloring[w]);
+    }
+
+    const direct = [];
+    for (let c = 1; c <= activeK; c++) {
+        if (usage[c] < capacity && !nbrCols.has(c)) direct.push(c);
+    }
+    if (direct.length > 0) {
+        direct.sort((a, b) => usage[a] - usage[b]);
+        const chosen = direct[0];
+        coloring[u] = chosen;
+        usage[chosen]++;
+        return { ok: true, move: 'direct' };
+    }
+
+    const spare = [];
+    const fullFree = [];
+    for (let c = 1; c <= activeK; c++) {
+        if (usage[c] < capacity) spare.push(c);
+        else if (!nbrCols.has(c)) fullFree.push(c);
+    }
+
+    // Move A: Capacity-Transfer Kempe Swap
+    for (const beta of fullFree) {
+        const betaNodes = Object.keys(coloring).map(Number).filter(v => coloring[v] === beta);
+        for (const alpha of spare) {
+            const nAlphaU = new Set(nbrs.filter(w => coloring[w] === alpha));
+            const remCapAlpha = capacity - usage[alpha];
+            const visited = new Set();
+            for (const seed of betaNodes) {
+                if (visited.has(seed)) continue;
+                const comp = getKempeComponentJS(coloring, adj, [seed], alpha, beta);
+                for (const x of comp) visited.add(x);
+                let disjointAlphaU = true;
+                for (const x of comp) if (nAlphaU.has(x)) { disjointAlphaU = false; break; }
+                if (!disjointAlphaU) continue;
+                let cBeta = 0;
+                for (const x of comp) if (coloring[x] === beta) cBeta++;
+                const delta = cBeta - (comp.size - cBeta);
+                if (delta >= 1 && delta <= remCapAlpha) {
+                    for (const x of comp) coloring[x] = coloring[x] === beta ? alpha : beta;
+                    usage[beta] = usage[beta] - delta + 1;
+                    usage[alpha] = usage[alpha] + delta;
+                    coloring[u] = beta;
+                    return { ok: true, move: 'MoveA' };
+                }
+            }
+        }
+    }
+
+    // Move B: Neighborhood-Clearing Kempe Swap (all active alphas)
+    const alphaCandidates = [];
+    for (let c = 1; c <= activeK; c++) {
+        if (nbrCols.has(c)) alphaCandidates.push(c);
+    }
+    alphaCandidates.sort((a, b) => {
+        const sA = usage[a] < capacity ? 0 : 1;
+        const sB = usage[b] < capacity ? 0 : 1;
+        if (sA !== sB) return sA - sB;
+        return nbrs.filter(w => coloring[w] === a).length - nbrs.filter(w => coloring[w] === b).length;
+    });
+
+    for (const alpha of alphaCandidates) {
+        const nAlphaU = nbrs.filter(w => coloring[w] === alpha);
+        if (nAlphaU.length === 0) continue;
+        for (let beta = 1; beta <= activeK; beta++) {
+            if (beta === alpha) continue;
+            const nBetaU = new Set(nbrs.filter(w => coloring[w] === beta));
+            const comp = getKempeComponentJS(coloring, adj, nAlphaU, alpha, beta);
+            let hitsBetaU = false;
+            for (const x of comp) if (nBetaU.has(x)) { hitsBetaU = true; break; }
+            if (hitsBetaU) continue;
+            let cAlpha = 0;
+            for (const x of comp) if (coloring[x] === alpha) cAlpha++;
+            const cBeta = comp.size - cAlpha;
+            const newUA = usage[alpha] - cAlpha + cBeta + 1;
+            const newUB = usage[beta] - cBeta + cAlpha;
+            if (newUA <= capacity && newUB <= capacity) {
+                for (const x of comp) coloring[x] = coloring[x] === alpha ? beta : alpha;
+                usage[alpha] = newUA;
+                usage[beta] = newUB;
+                coloring[u] = alpha;
+                return { ok: true, move: 'MoveB' };
+            }
+        }
+    }
+
+    return { ok: false, move: 'none' };
+}
+
+async function constructiveKempeAlgorithm(maxRetries, progressCallback) {
+    const t0 = performance.now();
+    const nColors = parseInt(DOM.nTimeslots?.value) || 8;
+    const capacity = parseInt(DOM.capacity?.value) || 4;
+    const sources = AppState.sources;
+    const ids = sources.map(s => s.id);
+    const cert = checkUncolourabilityCertificateJS(nColors, capacity);
+    const targetGoal = cert.maxAssignableUpperBound;
+    const retries = Math.max(1, Math.min(maxRetries || 32, 32));
+
+    const adj = {};
+    for (const id of ids) adj[id] = new Set(AppState.conflictGraph?.[id] || []);
+
+    let bestColoring = null;
+    let bestColored = -1;
+    let totalKempeMoves = 0;
+    let trialsRun = 0;
+
+    for (let trial = 0; trial < retries; trial++) {
+        trialsRun = trial + 1;
+        // Stage 1B: Support & Degeneracy Peel
+        const isolated = ids.filter(id => adj[id].size === 0);
+        const active = new Set(ids.filter(id => adj[id].size > 0));
+        const curDeg = {};
+        for (const id of active) curDeg[id] = adj[id].size;
+        const peelStack = [];
+        while (active.size > 0) {
+            let minD = Infinity;
+            for (const id of active) if (curDeg[id] < minD) minD = curDeg[id];
+            const cands = [...active].filter(id => curDeg[id] === minD);
+            let v;
+            if (cands.length > 1 && trial > 0) {
+                v = cands[Math.floor(Math.random() * cands.length)];
+            } else {
+                cands.sort((a, b) => adj[b].size - adj[a].size);
+                v = cands[0];
+            }
+            peelStack.push(v);
+            active.delete(v);
+            for (const w of adj[v]) {
+                if (active.has(w)) curDeg[w]--;
+            }
+        }
+        const order = [...peelStack.reverse(), ...isolated];
+
+        const coloring = {};
+        for (const id of ids) coloring[id] = 0;
+        const usage = new Array(nColors + 1).fill(0);
+        let maxOpened = 0;
+
+        for (const u of order) {
+            const nbrCols = new Set();
+            for (const w of adj[u]) if (coloring[w] > 0) nbrCols.add(coloring[w]);
+            const colBound = Math.min(nColors, maxOpened + 1);
+            const openCands = [];
+            let newColorCand = 0;
+            for (let c = 1; c <= colBound; c++) {
+                if (usage[c] < capacity && !nbrCols.has(c)) {
+                    if (c <= maxOpened) openCands.push(c);
+                    else newColorCand = c;
+                }
+            }
+            if (openCands.length > 0) {
+                openCands.sort((a, b) => usage[a] - usage[b]);
+                const chosen = openCands[0];
+                coloring[u] = chosen;
+                usage[chosen]++;
+            } else if (newColorCand > 0) {
+                coloring[u] = newColorCand;
+                usage[newColorCand]++;
+                maxOpened = newColorCand;
+            } else {
+                const resKempe = capacitatedKempeUnlockJS(u, coloring, usage, adj, nColors, capacity, colBound);
+                if (resKempe.ok) {
+                    totalKempeMoves++;
+                    if (coloring[u] > maxOpened) maxOpened = coloring[u];
+                }
+            }
+        }
+
+        const nColored = ids.filter(id => coloring[id] > 0).length;
+        if (nColored > bestColored) {
+            bestColored = nColored;
+            bestColoring = { ...coloring };
+        }
+        if (bestColored >= targetGoal) {
+            if (progressCallback) progressCallback(trial + 1, retries, true);
+            break;
+        }
+    }
+
+    AppState.fdmBanks = {};
+    return {
+        coloring: bestColoring,
+        nColored: bestColored,
+        nUncolored: ids.length - bestColored,
+        isComplete: bestColored === ids.length,
+        certificate: cert,
+        kempeMoves: totalKempeMoves,
+        trialsRun,
+        elapsedMs: performance.now() - t0
+    };
+}
+
+async function tdmFdmKlein4Algorithm(progressCallback) {
+    const t0 = performance.now();
+    const nColors = parseInt(DOM.nTimeslots?.value) || 8;
+    const capacity = parseInt(DOM.capacity?.value) || 4;
+    const maxDist = parseFloat(DOM.maxDistance?.value) || 60;
+    const fdmMargin = parseFloat(DOM.fdmMargin?.value ?? 10);
+    const satDist = 20;
+    const measDist = 40;
+
+    // Save original conflictGraph and swap in G_hard temporarily
+    const origGraph = AppState.conflictGraph;
+    const hardGraph = {};
+    for (const s of AppState.sources) hardGraph[s.id] = new Set();
+
+    let softEdges = 0;
+    let hardEdges = 0;
+    for (let i = 0; i < AppState.sources.length; i++) {
+        const s1 = AppState.sources[i];
+        for (let j = i + 1; j < AppState.sources.length; j++) {
+            const s2 = AppState.sources[j];
+            let bothCoh = false;
+            let isHard = false;
+            for (const det of AppState.detectors) {
+                const d1 = distance3D(s1, det);
+                const d2 = distance3D(s2, det);
+                if (d1 <= maxDist && d2 <= maxDist) {
+                    bothCoh = true;
+                    const rMin = Math.min(d1, d2);
+                    const rMax = Math.max(d1, d2);
+                    if (rMin < satDist || (rMin <= measDist && (rMax - rMin) < fdmMargin)) {
+                        isHard = true;
+                        break;
+                    }
+                }
+            }
+            if (bothCoh) softEdges++;
+            if (isHard) {
+                hardEdges++;
+                hardGraph[s1.id].add(s2.id);
+                hardGraph[s2.id].add(s1.id);
+            }
+        }
+    }
+
+    AppState.conflictGraph = hardGraph;
+    const sol = await constructiveKempeAlgorithm(32, progressCallback);
+    AppState.conflictGraph = origGraph;
+
+    // Assign Klein-4 frequency banks {0,1,2,3} using XOR rule for 4th node in a slot
+    const fdmBanks = {};
+    let softDemodCount = 0;
+    for (let t = 1; t <= nColors; t++) {
+        const slotNodes = AppState.sources.map(s => s.id).filter(id => sol.coloring[id] === t);
+        for (let a = 0; a < slotNodes.length; a++) {
+            for (let b = a + 1; b < slotNodes.length; b++) {
+                if (origGraph?.[slotNodes[a]]?.has(slotNodes[b])) softDemodCount++;
+            }
+        }
+        slotNodes.forEach((id, idx) => {
+            if (idx < 3) {
+                fdmBanks[id] = idx;
+            } else if (idx === 3) {
+                fdmBanks[id] = (fdmBanks[slotNodes[0]] ^ fdmBanks[slotNodes[1]] ^ fdmBanks[slotNodes[2]]) & 3;
+            } else {
+                fdmBanks[id] = idx % 4;
+            }
+        });
+    }
+    AppState.fdmBanks = fdmBanks;
+
+    return {
+        ...sol,
+        fdmBanks,
+        hardEdges,
+        softEdges,
+        softDemodulatedCount: softDemodCount,
+        elapsedMs: performance.now() - t0
+    };
+}
+
+// ============================================================
 // Validation
 // ============================================================
 function validateColoring(coloring) {
@@ -5160,6 +5615,14 @@ function setupEventHandlers() {
     
     DOM.btnColor?.addEventListener('click', runColoring);
     DOM.btnCrosstalkCheck?.addEventListener('click', runCrosstalkCheck);
+
+    const syncAlgorithm = (val) => {
+        if (DOM.algorithm) DOM.algorithm.value = val;
+        if (DOM.assignAlgorithm) DOM.assignAlgorithm.value = val;
+        AppState.config.algorithm = val;
+    };
+    DOM.algorithm?.addEventListener('change', (e) => syncAlgorithm(e.target.value));
+    DOM.assignAlgorithm?.addEventListener('change', (e) => syncAlgorithm(e.target.value));
     
     document.getElementById('btn-channel-stats')?.addEventListener('click', showChannelStats);
     document.getElementById('btn-close-stats')?.addEventListener('click', () => {
@@ -5481,7 +5944,7 @@ async function runColoring() {
     
     buildChannels();
     
-    const algorithm = DOM.algorithm?.value || 'monte-carlo';
+    const algorithm = DOM.assignAlgorithm?.value || DOM.algorithm?.value || 'constructive-kempe';
     const nTrials = parseInt(DOM.mcTries?.value) || 1000;
     
     DOM.progressModal.classList.add('active');
@@ -5499,7 +5962,11 @@ async function runColoring() {
     let result;
     
     try {
-        if (algorithm === 'monte-carlo') {
+        if (algorithm === 'constructive-kempe') {
+            result = await constructiveKempeAlgorithm(nTrials, progressCallback);
+        } else if (algorithm === 'tdm-fdm-klein4') {
+            result = await tdmFdmKlein4Algorithm(progressCallback);
+        } else if (algorithm === 'monte-carlo') {
             result = await randomRestartMonteCarlo(nTrials, progressCallback);
         } else if (algorithm === 'dsatur') {
             result = await dsaturAlgorithm(nTrials, progressCallback);
@@ -5536,27 +6003,42 @@ async function runColoring() {
 function updateResultBox(result) {
     const box = DOM.resultBox;
     const details = DOM.resultDetails;
+    const timeStr = result.elapsedMs !== undefined ? ` in <strong>${result.elapsedMs.toFixed(2)} ms</strong>` : '';
+    const extraFdm = result.softDemodulatedCount !== undefined
+        ? `<br>Hybrid TDM × Klein-4 FDM: ${result.softDemodulatedCount} soft pairs demodulated across 4 banks.`
+        : '';
+    const extraKempe = result.trialsRun !== undefined
+        ? `<br>Trials: ${result.trialsRun}${result.kempeMoves ? `, Kempe unlocks: ${result.kempeMoves}` : ''}.`
+        : '';
     
     if (result.isComplete) {
         box.className = 'result-box success';
         box.querySelector('.result-icon').textContent = '✅';
         box.querySelector('.result-text').textContent = 'Solution Found!';
         details.innerHTML = `
-            All <strong>${result.nColored}</strong> sources assigned to time slots.<br>
-            No crosstalk conflicts detected.
+            All <strong>${result.nColored}</strong> sources assigned to time slots${timeStr}.<br>
+            No crosstalk conflicts detected.${extraKempe}${extraFdm}
         `;
     } else if (result.error) {
         box.className = 'result-box error';
         box.querySelector('.result-icon').textContent = '❌';
         box.querySelector('.result-text').textContent = 'Error';
         details.innerHTML = result.error;
+    } else if (result.certificate?.isUncolourable) {
+        box.className = 'result-box error';
+        box.querySelector('.result-icon').textContent = '🛑';
+        box.querySelector('.result-text').textContent = 'Certified Uncolourable';
+        details.innerHTML = `
+            Best partial assignment: <strong>${result.nColored} / ${result.nColored + result.nUncolored}</strong>${timeStr}.<br>
+            Upper bound: &le; ${result.certificate.maxAssignableUpperBound} (${result.certificate.reason}).
+        `;
     } else {
         box.className = 'result-box';
         box.querySelector('.result-icon').textContent = '⚠️';
         box.querySelector('.result-text').textContent = 'Partial Solution';
         details.innerHTML = `
-            ${result.nColored} / ${result.nColored + result.nUncolored} sources assigned.<br>
-            ${result.nUncolored} sources could not be colored.
+            ${result.nColored} / ${result.nColored + result.nUncolored} sources assigned${timeStr}.<br>
+            ${result.nUncolored} sources could not be colored.${extraKempe}
         `;
     }
 }

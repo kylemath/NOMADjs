@@ -1,10 +1,19 @@
-# Automated Source Multiplexing for fNIRS: A Graph Coloring Approach
+# Automated Source Multiplexing for fNIRS & DOT: Constructive Graph Coloring in NOMAD / NOMADjs
 
-An automated solution for designing crosstalk-free multiplexing schemes in functional near-infrared spectroscopy (fNIRS) systems using constrained graph coloring algorithms.
+<p align="center">
+  <img src="screenshot.png" alt="NOMADjs Web Application" width="720" />
+</p>
+
+An automated solution and web designer for crosstalk-free multiplexing, montage design, live acquisition scheduling, and diffuse optical tomography (DOT) reconstruction in functional near-infrared spectroscopy (fNIRS) using constructive graph coloring algorithms derived from our formal Lean 4 Four-Colour Theorem proof.
 
 ## Overview
 
-This project provides an automated approach to the fNIRS source multiplexing problem, eliminating the tedious manual process of designing time-division multiplexing schemes. Originally developed for the NOMAD optical imaging system, this tool formulates the crosstalk elimination problem as a constrained graph coloring problem and solves it efficiently using randomized algorithms.
+This repository extends the original 2012–2013 MATLAB **NOMAD** toolbox (`kylemath/nomad`, Beckman Institute, University of Illinois) and **NOMADjs** with:
+1. **Strict MATLAB NOMAD Parity (`src/core/matlab_nomad_legacy.py`)** and frozen v1 baselines (`src/core/frozen_v1_algorithms.py`), including faithful ports of `assign_mux.m`, `assign_mux_src.m`, `mc_det.m`, `mc_detmux.m`, `dsatur2_rand.m`, `greedy_rand.m`, `FinalSwap.m`, `MathewsonMuxCheck.m`, and Boxy `.mtg`/`.gds` hardware exporters.
+2. **Pillar 1 — Constructive Fixed-Montage Multiplexing & Uncolourability Certificates (`src/core/constructive_solver.py`):** 3-tier `< 0.5 ms` Bron–Kerbosch max-clique & Hall capacity certificates (resolving the 13-year `LrgBlkBoth.mat` 3-detector Helly obstruction), Support & Degeneracy peeling, canonical $S_k$ symmetry breaking, Capacitated Kempe Moves A/B/C (including Birkhoff/Heawood independent sub-chain splitting), and bounded-frontier `FTrie` tangle sweeps.
+3. **Pillar 2 — Montage Design Assistance (`src/core/montage_designer.py`):** Sixth-turn icosahedral Goldberg hemisphere lattices with tripartite $(C_0, C_1 \cup C_2)$ source/detector placement, real-time optode headroom & Helly-triangle guards, `ConstructiveFinalSwap` relocation, `ClaimGlue` multi-ROI cut-and-meet, and $D_{12}$ dihedral hyperbracelet sensitivity caching.
+4. **Pillar 3 — Live Acquisition & Hybrid `TDM × Fin 4 FDM` (`src/core/acquisition_scheduler.py`):** Two-graph ($G_{\text{hard}}$ vs. $G_{\text{soft}}$) Imagent 2 `8 TDM × 4 FDM` Klein-4 XOR scheduling with Ed Maclin's asymmetric `10 mm` near–far shot-noise margin, Markow et al. (2025) two-pass bright/dim UHD-DOT scheduling, and `< 0.1 ms` live Kempe fault repair.
+5. **Pillar 4 — DOT Reconstruction & Demixing Acceleration (`src/core/reconstruction_accel.py`):** $D_2$-quotiented `WildcardPSFCache` Jacobian assembly, `exceedsCapFast` continuous CW diffusion crosstalk pruning + $c \times c$ per-slot linear demixing, and exact rank-$q$ Sherman–Morrison–Woodbury slice downdates (`SliceWoodburyTikhonovInverter`) for channel-dropped NeuroDOT Tikhonov inversion.
 
 **The Problem:** In high-density fNIRS systems with multiple light sources and detectors, sources must be turned on in different time slots to prevent crosstalk—when light from multiple sources reaches the same detector simultaneously, contaminating the measurements.
 

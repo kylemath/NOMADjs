@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\caption{\textbf{Cross-domain capacitated graph coloring evaluation across six structured graph families (20 instances per family).} Reported values give full-coloring solve rate (\%) and mean runtime (ms) per instance. The Constructive Peel+Kempe solver generalizes cleanly from optical detector-disk and asymmetric TDM$\times$FDM interference graphs to equitable planar 4-coloring, wireless unit-disk graphs, and compiler register-allocation graphs.}
+\label{tab:cross_domain}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{Peel+Kempe} & \multicolumn{2}{c}{Frozen MC(300)} & \multicolumn{2}{c}{DSATUR(50)} & \multicolumn{2}{c}{LargestFirst} & \multicolumn{2}{c}{Tabu(300)} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7} \cmidrule(lr){8-9} \cmidrule(lr){10-11}
+Graph Family & Solve & ms & Solve & ms & Solve & ms & Solve & ms & Solve & ms \\
+\midrule
+fNIRS Detector-Disk (128V, k=16, c=8) & 100\% & 4.71 & 0\% & 737.7 & 80\% & 75.4 & 0\% & 0.27 & 0\% & 494.6 \\
+Near-Far TDMxFDM (64V, k=8, c=8) & 100\% & 6.43 & 0\% & 4.8 & 85\% & 14.9 & 0\% & 0.11 & 0\% & 91.3 \\
+Icosahedral Goldberg (96V, k=12, c=8) & 100\% & 1.98 & 90\% & 110.9 & 100\% & 9.0 & 15\% & 0.16 & 0\% & 131.1 \\
+Planar Equitable 4-Col (100V, k=4, c=25) & 100\% & 2.43 & 0\% & 7.2 & 30\% & 45.4 & 0\% & 0.14 & 0\% & 71.1 \\
+Wireless Unit-Disk RGG (120V, k=12, c=10) & 100\% & 1.83 & 0\% & 8.5 & 100\% & 2.5 & 0\% & 0.19 & 45\% & 53.8 \\
+Register Interference (96V, k=8, c=12) & 100\% & 1.53 & 0\% & 6.9 & 60\% & 28.7 & 0\% & 0.15 & 0\% & 102.8 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

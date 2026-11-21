@@ -189,28 +189,29 @@ def check_uncolourability_certificates(
     max_clique, over_cliques = _bron_kerbosch_max_cliques(adj_sets, k_limit=k)
     omega = len(max_clique)
 
-    # 3. Identify 3-detector Helly-violating triangle cliques
+    # 3. Identify 3-detector Helly-violating triangle cliques (only for detector-disk graphs)
     helly_triangles: List[Dict[str, Any]] = []
     if omega > k:
-        max_single_det = max((len(s) for s in det_neighborhoods), default=0)
-        for clq in over_cliques[:12]:
-            clq_set = set(clq)
-            covering_dets = [
-                d_idx
-                for d_idx, d_srcs in enumerate(det_neighborhoods)
-                if len(clq_set & d_srcs) >= 2
-            ]
-            # Check if no single detector contains the whole clique
-            if all(not clq_set.issubset(det_neighborhoods[d_idx]) for d_idx in range(len(det_neighborhoods))):
-                helly_triangles.append(
-                    {
-                        "clique_size": len(clq),
-                        "sources_0": clq,
-                        "sources_1": [u + 1 for u in clq],
-                        "participating_detectors_1": [d + 1 for d in covering_dets[:6]],
-                        "max_single_detector_count": max_single_det,
-                    }
-                )
+        if det_neighborhoods:
+            max_single_det = max((len(s) for s in det_neighborhoods), default=0)
+            for clq in over_cliques[:12]:
+                clq_set = set(clq)
+                covering_dets = [
+                    d_idx
+                    for d_idx, d_srcs in enumerate(det_neighborhoods)
+                    if len(clq_set & d_srcs) >= 2
+                ]
+                # Check if no single detector contains the whole clique
+                if all(not clq_set.issubset(det_neighborhoods[d_idx]) for d_idx in range(len(det_neighborhoods))):
+                    helly_triangles.append(
+                        {
+                            "clique_size": len(clq),
+                            "sources_0": clq,
+                            "sources_1": [u + 1 for u in clq],
+                            "participating_detectors_1": [d + 1 for d in covering_dets[:6]],
+                            "max_single_detector_count": max_single_det,
+                        }
+                    )
         if helly_triangles and not offending_dets:
             ht = helly_triangles[0]
             reasons.append(
@@ -816,7 +817,13 @@ class ConstructiveMultiplexSolver(ColoringAlgorithm):
         kempe_stats: Dict[str, int] = {}
         n_uncond_extendable = 0
 
-        for trial in range(self.max_retries):
+        effective_retries = (
+            min(self.max_retries, 4)
+            if (cert is not None and cert.is_provably_uncolourable)
+            else self.max_retries
+        )
+
+        for trial in range(effective_retries):
             trials_run = trial + 1
             if self.enable_stage_1b_peel:
                 core_order, isolated, n_uncond = support_and_degeneracy_peel(
@@ -882,6 +889,7 @@ class ConstructiveMultiplexSolver(ColoringAlgorithm):
             # Second-pass repair on any remaining uncolored vertices
             if self.enable_stage_1d_kempe:
                 uncolored_now = [u for u in range(n) if coloring[u] == 0]
+                use_move_c_second = self.enable_move_c and len(uncolored_now) <= 4
                 for u in uncolored_now:
                     ok, move_tag = capacitated_kempe_unlock(
                         u,
@@ -893,7 +901,7 @@ class ConstructiveMultiplexSolver(ColoringAlgorithm):
                         max_opened_color=max_opened_color if self.enable_stage_1c_sk_canonical else k,
                         allow_move_a=self.enable_move_a,
                         allow_move_b=self.enable_move_b,
-                        allow_move_c=self.enable_move_c,
+                        allow_move_c=use_move_c_second,
                     )
                     if ok:
                         kempe_stats[move_tag] = kempe_stats.get(move_tag, 0) + 1
